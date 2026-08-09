@@ -26,7 +26,7 @@ MAKE_BALOON = True # produce win system baloon on trade signal
 # Load variables from the .env file into the system environment
 load_dotenv()
 
-# Retrieve the password safely
+# Retrieve the token safely
 TOKEN = os.environ.get("TOKEN")
 
 # Instrumants class codes:
