@@ -16,7 +16,7 @@ INSTRUMENTS = [
     {"ticker": 'OJX6', "target_volume": 70}
 ]
 SLEEP_TIME = 30 # seconds - loop for alerting
-TIME_DELTA = 5 # minutes - to look in the past for candles
+TIME_DELTA = 500 # minutes - to look in the past for candles
 MAKE_BEEP = False # produce sound beep on trade signal
 MAKE_BALOON = True # produce win system baloon on trade signal
 
@@ -71,7 +71,7 @@ def main():
                             winsound.Beep(1100, 800)
                         if MAKE_BALOON:
                             notification.notify(
-                                title=r.instrument.name,
+                                title=r.instrument.name + " " + candle.time.astimezone(),
                                 message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
                                 app_name="PY",
                                 timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
