@@ -1,30 +1,51 @@
 import os, time, winsound
 from datetime import timedelta
 
-from t_tech.invest.grpc import Client
+from t_tech.invest.grpc import Client, SandboxClient
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from plyer import notification
+from dotenv import load_dotenv
 
-# TOKEN = os.environ["INVEST_TOKEN"]
-TOKEN = "t.K2PcKG_PgQU9lWzw8R-rydlpapPJylFk5l-z29-ybqqXkfyyoL8c9k1Mus2ro33UZ9bjNrldUw_0cGfw4UJFdQ"
 
-# INSTRUMENTS = [{"ticker": 'KCX6', "target_volume": 1100}, {"ticker": 'CCX6', "target_volume": 1500}, {"ticker": 'OJX6', "target_volume": 70}]
-# SLEEP_TIME = 15 # seconds
-# TIME_DELTA = 5 # minutes - to look in the past for candles
-INSTRUMENTS = [{"ticker": 'KCX6', "target_volume": 750}, {"ticker": 'CCX6', "target_volume": 1500}, {"ticker": 'OJX6', "target_volume": 70}]
+INSTRUMENTS = [
+    {"ticker": 'KCX6', "target_volume": 750}, 
+    {"ticker": 'CCX6', "target_volume": 1500}, 
+    {"ticker": 'OJX6', "target_volume": 70}
+]
 SLEEP_TIME = 30 # seconds - loop for alerting
 TIME_DELTA = 5 # minutes - to look in the past for candles
+MAKE_BEEP = False # produce sound beep on trade signal
+MAKE_BALOON = True # produce win system baloon on trade signal
 
 
 
 
+# Load variables from the .env file into the system environment
+load_dotenv()
 
-# TQBR: MOEX Russian shares (T+1 Main Trading Session)FQBR: MOEX Foreign sharesTQCB: MOEX Corporate bondsTQOB: MOEX Government bonds (OFZ)SPBFUT: SPB Exchange Futures market
+# Retrieve the password safely
+TOKEN = os.environ.get("TOKEN")
+
+# Instrumants class codes:
+#   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
+#   FQBR:       MOEX Foreign shares
+#   TQCB:       MOEX Corporate bonds
+#   TQOB:       MOEX Government bonds (OFZ)
+#   SPBFUT:     SPB Exchange Futures market
 
 def main():
+
+    with Client(TOKEN) as client:
+        # Get user info
+        response = client.users.get_info()
+        print(response)
+
+        # Provide Accounts info
+        accounts = client.users.get_accounts()
+        print(accounts)
 
     with Client(TOKEN) as client:
         while True:
@@ -46,13 +67,15 @@ def main():
                         print(candle.time.astimezone())
                         print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                         print("")
-                        # winsound.Beep(1100, 800)
-                        notification.notify(
-                            title=r.instrument.name,
-                            message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
-                            app_name="PY",
-                            timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
-                        )
+                        if MAKE_BEEP:
+                            winsound.Beep(1100, 800)
+                        if MAKE_BALOON:
+                            notification.notify(
+                                title=r.instrument.name,
+                                message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
+                                app_name="PY",
+                                timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
+                            )
             time.sleep(SLEEP_TIME)
 
 
