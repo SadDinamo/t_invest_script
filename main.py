@@ -1,4 +1,4 @@
-import os, time, winsound
+import os, time, winsound, pandas as pd, numpy as np
 from datetime import timedelta
 
 from t_tech.invest.grpc import Client, SandboxClient
@@ -16,10 +16,12 @@ INSTRUMENTS = [
     {"ticker": 'OJX6', "target_volume": 70}
 ]
 SLEEP_TIME = 30 # seconds - loop for alerting
-TIME_DELTA = 500 # minutes - to look in the past for candles
+TIME_DELTA = 2 # minutes - to look in the past for candles
 MAKE_BEEP = False # produce sound beep on trade signal
 MAKE_BALOON = True # produce win system baloon on trade signal
-
+MACD_SHORT_WINDOW = 15
+MACD_LONG_WINDOW = 20
+MACD_SIGNAL_WINDOW = 30
 
 
 
@@ -41,11 +43,11 @@ def main():
     with Client(TOKEN) as client:
         # Get user info
         response = client.users.get_info()
-        print(response)
+        # print(response)
 
         # Provide Accounts info
         accounts = client.users.get_accounts()
-        print(accounts)
+        # print(accounts)
 
     with Client(TOKEN) as client:
         while True:
@@ -57,6 +59,18 @@ def main():
                         class_code="SPBFUT",
                     )
                 )
+
+                macd_candles = []
+                from_t = TIME_DELTA + max(MACD_SHORT_WINDOW, MACD_LONG_WINDOW, MACD_SIGNAL_WINDOW)
+                for candle in client.get_all_candles(
+                    instrument_id=r.instrument.figi,
+                    from_=now() - timedelta(minutes=from_t),
+                    interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
+                    candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
+                ):
+                    macd_candles.append(candle)
+                print(macd_candles)
+
                 for candle in client.get_all_candles(
                     instrument_id=r.instrument.figi,
                     from_=now() - timedelta(minutes=TIME_DELTA),
@@ -71,7 +85,7 @@ def main():
                             winsound.Beep(1100, 800)
                         if MAKE_BALOON:
                             notification.notify(
-                                title=r.instrument.name + " " + candle.time.astimezone(),
+                                title=r.instrument.name + " " + str(candle.time.astimezone()),
                                 message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
                                 app_name="PY",
                                 timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
