@@ -1,13 +1,18 @@
-import os, time, winsound, pandas as pd, numpy as np
+import os
+import time
+import winsound
+import pandas as pd
+import numpy as np
+import smtplib
 from datetime import timedelta
-
-from t_tech.invest.grpc import Client, SandboxClient
+from t_tech.invest.grpc import Client, SandboxClient, Quotation
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from plyer import notification
 from dotenv import load_dotenv
+from email.message import EmailMessage
 
 
 INSTRUMENTS = [
@@ -16,12 +21,13 @@ INSTRUMENTS = [
     {"ticker": 'OJX6', "target_volume": 70}
 ]
 SLEEP_TIME = 30 # seconds - loop for alerting
-TIME_DELTA = 2 # minutes - to look in the past for candles
+TIME_DELTA = 1 # minutes - to look in the past for candles
 MAKE_BEEP = False # produce sound beep on trade signal
 MAKE_BALOON = True # produce win system baloon on trade signal
 MACD_SHORT_WINDOW = 15
 MACD_LONG_WINDOW = 20
 MACD_SIGNAL_WINDOW = 30
+SEND_MAIL = True
 
 
 
@@ -30,6 +36,8 @@ load_dotenv()
 
 # Retrieve the token safely
 TOKEN = os.environ.get("TOKEN")
+YANDEX_LOGIN = os.environ.get("YANDEX_LOGIN")
+YANDEX_PASSWORD = os.environ.get("YANDEX_PASSWORD")
 
 # Instrumants class codes:
 #   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
@@ -37,6 +45,13 @@ TOKEN = os.environ.get("TOKEN")
 #   TQCB:       MOEX Corporate bonds
 #   TQOB:       MOEX Government bonds (OFZ)
 #   SPBFUT:     SPB Exchange Futures market
+
+def calculate_macd(prices, fast, slow, signal):
+    ema_fast = np.expincov(fast, prices)
+    ema_slow = np.expincov(slow, prices)
+    macd_line = ema_fast - ema_slow
+    signal_line = np.expincov(signal, macd_line)
+    return macd_line, signal_line
 
 def main():
 
@@ -61,7 +76,8 @@ def main():
                 )
 
                 macd_candles = []
-                from_t = TIME_DELTA + max(MACD_SHORT_WINDOW, MACD_LONG_WINDOW, MACD_SIGNAL_WINDOW)
+                macd_close = []
+                from_t = TIME_DELTA + MACD_SHORT_WINDOW + MACD_SIGNAL_WINDOW + 2
                 for candle in client.get_all_candles(
                     instrument_id=r.instrument.figi,
                     from_=now() - timedelta(minutes=from_t),
@@ -69,7 +85,8 @@ def main():
                     candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                 ):
                     macd_candles.append(candle)
-                print(macd_candles)
+                    # macd_close.append(candle.close)
+                # print(macd_candles)
 
                 for candle in client.get_all_candles(
                     instrument_id=r.instrument.figi,
@@ -87,11 +104,30 @@ def main():
                             notification.notify(
                                 title=r.instrument.name + " " + str(candle.time.astimezone()),
                                 message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
-                                app_name="PY",
+                                app_name="Python",
                                 timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
                             )
+                        if SEND_MAIL:
+                            # Создаём объект сообщения
+                            msg = EmailMessage()
+                            msg["From"] = "Python@nomail.com"
+                            msg["To"] = "SadDinamo@Yandex.ru"
+                            msg["Subject"] = "Зарегистирован торговый сигнал"
+                            msg.set_content(r.instrument.name + " " 
+                                            + str(candle.time.astimezone()) + "/n" + 
+                                            "Volume = " + str(candle.volume) + 
+                                            ". Buy = " + str(candle.volume_buy) + 
+                                            ", sell = " + str(candle.volume_sell))
+                            # Подключаемся к SMTP-серверу и отправляем
+                            try:
+                                with smtplib.SMTP("smtp.yandex.ru", 587) as server:
+                                    server.starttls()  # Запускаем шифрование
+                                    server.login(YANDEX_LOGIN, YANDEX_PASSWORD)
+                                    server.send_message(msg)  # send_message автоматически формирует корректное SMTP-сообщение
+                                print("Письмо успешно отправлено!")
+                            except Exception as e:
+                                print(f"Произошла ошибка: {e}")
             time.sleep(SLEEP_TIME)
-
 
 if __name__ == "__main__":
     main()
