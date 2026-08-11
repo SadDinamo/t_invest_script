@@ -66,7 +66,7 @@ def main():
             # print(response)
 
             # Provide Accounts info
-            accounts = client.users.get_accounts()
+            # accounts = client.users.get_accounts()
             # print(accounts)
     except RequestError:
         print(local_date_time)
@@ -96,8 +96,8 @@ def main():
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
                         macd_candles.append(candle)
-                        # macd_close.append(candle.close)
-                    # print(macd_candles)
+                        macd_close.append(candle.close.units + candle.close.nano * 1e-9)
+                    # print(macd_close)
 
                     for candle in client.get_all_candles(
                         instrument_id=r.instrument.figi,
