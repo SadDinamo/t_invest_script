@@ -72,6 +72,7 @@ def main():
         print(local_date_time)
         print("Connection error")
         print("")
+    finally:
 
     
         with Client(TOKEN) as client:
