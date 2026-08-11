@@ -57,7 +57,7 @@ def calculate_macd(prices, fast, slow, signal):
 
 def main():
 
-    local_date_time = datetime.now.astimezone()
+    local_date_time = datetime.now().strftime("%d.%m.%Y %H:%M")
 
     try:
         with Client(TOKEN) as client:
