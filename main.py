@@ -48,12 +48,12 @@ YANDEX_PASSWORD = os.environ.get("YANDEX_PASSWORD")
 #   TQOB:       MOEX Government bonds (OFZ)
 #   SPBFUT:     SPB Exchange Futures market
 
-def calculate_macd(prices, fast, slow, signal):
-    ema_fast = np.expincov(fast, prices)
-    ema_slow = np.expincov(slow, prices)
-    macd_line = ema_fast - ema_slow
-    signal_line = np.expincov(signal, macd_line)
-    return macd_line, signal_line
+# def calculate_macd(prices, fast, slow, signal):
+#     ema_fast = np.expincov(fast, prices)
+#     ema_slow = np.expincov(slow, prices)
+#     macd_line = ema_fast - ema_slow
+#     signal_line = np.expincov(signal, macd_line)
+#     return macd_line, signal_line
 
 def main():
 
