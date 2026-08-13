@@ -109,7 +109,7 @@ def main():
                             print(candle.time.astimezone())
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                             print("Low = " + str(candle.low.units + candle.low.nano * 1e-9) + ", HIGH = " + str(candle.high.units + candle.high.nano * 1e-9) + 
-                                  ", OPEN = " + str(candle.open.units + candle.open.nano * 1e-9) + ", CLOSE = " + str(candle.close.units + candle.close.units + candle.close.nano * 1e-9))
+                                  ", OPEN = " + str(candle.open.units + candle.open.nano * 1e-9) + ", CLOSE = " + str(candle.close.units + candle.close.nano * 1e-9))
                             print("")
                             if MAKE_BEEP:
                                 winsound.Beep(1100, 800)
