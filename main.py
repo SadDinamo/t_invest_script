@@ -20,7 +20,8 @@ INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 750}, 
     {"ticker": 'CCX6', "target_volume": 1500}, 
     {"ticker": 'OJX6', "target_volume": 70},
-    {"ticker": 'W4U6', "target_volume": 250}
+    {"ticker": 'W4U6', "target_volume": 250},
+    {"ticker": '95U6', "target_volume": 200}
 ]
 SLEEP_TIME = 30             # seconds - loop for alerting
 TIME_DELTA = 1              # minutes - to look in the past for candles
