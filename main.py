@@ -17,8 +17,8 @@ from email.message import EmailMessage
 
 
 INSTRUMENTS = [
-    {"ticker": 'KCX6', "target_volume": 750},       # кофе
-    {"ticker": 'CCX6', "target_volume": 1500},      # какао
+    {"ticker": 'KCX6', "target_volume": 7500},      # кофе
+    {"ticker": 'CCX6', "target_volume": 3500},      # какао
     {"ticker": 'OJX6', "target_volume": 70},        # апельсиновый сок
     {"ticker": 'W4U6', "target_volume": 250},       # пшеница
     {"ticker": '95U6', "target_volume": 200},       # бензин аи95
