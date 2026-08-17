@@ -112,10 +112,10 @@ def main():
                             print("Low = " + str(candle.low.units + candle.low.nano * 1e-9) + ", HIGH = " + str(candle.high.units + candle.high.nano * 1e-9) + 
                                   ", OPEN = " + str(candle.open.units + candle.open.nano * 1e-9) + ", CLOSE = " + str(candle.close.units + candle.close.nano * 1e-9))
                             if candle.volume_buy > candle.volume_sell:
-                                signal = "BUY"
+                                signal = "SELL"
                                 signal_value = candle.high.units + candle.high.nano * 1e-9
                             else:
-                                signal = "SELL"
+                                signal = "BUY"
                                 signal_value = candle.low.units + candle.low.nano * 1e-9
                             print("Signal: " + signal + ", " + str(signal_value))
                             print("")
