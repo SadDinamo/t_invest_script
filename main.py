@@ -21,7 +21,8 @@ INSTRUMENTS = [
     {"ticker": 'CCX6', "target_volume": 1500},      # какао
     {"ticker": 'OJX6', "target_volume": 70},        # апельсиновый сок
     {"ticker": 'W4U6', "target_volume": 250},       # пшеница
-    {"ticker": '95U6', "target_volume": 200}        # бензин аи95
+    {"ticker": '95U6', "target_volume": 200},       # бензин аи95
+    {"ticker": 'NGU6', "target_volume": 1500}       # природный газ
 ]
 SLEEP_TIME = 30             # seconds - loop for alerting
 TIME_DELTA = 1              # minutes - to look in the past for candles
