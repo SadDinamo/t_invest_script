@@ -89,6 +89,9 @@ def main():
                         )
                     )
 
+                    if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
+                        print("Ticker " + r.instrument.ticker + " is not being traded")
+
                     macd_candles = []
                     macd_close = []
                     from_t = TIME_DELTA + MACD_SHORT_WINDOW + MACD_SIGNAL_WINDOW + 2
