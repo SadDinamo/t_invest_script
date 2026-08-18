@@ -120,9 +120,15 @@ def main():
                     ):
                         if candle.volume > instrument["target_volume"]:
                             print(candle.time.astimezone())
-                            max_lots = client.orders.get_max_lots(
-                                GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
-                            )
+                            # max_lots = GetMaxLotsResponse()
+                            if candle.volume_buy > candle.volume_sell: # "BUY signal"
+                                max_lots = client.orders.get_max_lots(
+                                    GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                ).buy_margin_limits.buy_max_lots
+                            else:
+                                max_lots = client.orders.get_max_lots(
+                                    GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                ).sell_margin_limits.sell_max_lots
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                             print("Low = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
                                   ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
