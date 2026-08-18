@@ -6,7 +6,7 @@ import numpy as np
 import smtplib
 from datetime import timedelta, datetime
 from t_tech.invest.exceptions import RequestError
-from t_tech.invest.grpc import Client, SandboxClient, Quotation
+from t_tech.invest.grpc import Client, SandboxClient, Quotation, GetMaxLotsRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
@@ -25,14 +25,15 @@ INSTRUMENTS = [
     {"ticker": 'NGU6', "target_volume": 1500},      # природный газ
     {"ticker": 'BRV6', "target_volume": 4500}       # нефть Brent
 ]
-SLEEP_TIME = 30             # seconds - loop for alerting
-TIME_DELTA = 1              # minutes - to look in the past for candles
-MAKE_BEEP = False           # produce sound beep on trade signal
-MAKE_BALOON = True          # produce win system baloon on trade signal
+SLEEP_TIME = 30                         # seconds - loop for alerting
+TIME_DELTA = 1                          # minutes - to look in the past for candles
+MAKE_BEEP = False                       # produce sound beep on trade signal
+MAKE_BALOON = True                      # produce win system baloon on trade signal
 MACD_SHORT_WINDOW = 15
 MACD_LONG_WINDOW = 20
 MACD_SIGNAL_WINDOW = 30
-SEND_MAIL = False           # Send e-mail alerts
+SEND_MAIL = False                       # Send e-mail alerts
+ACCOUNT_NAME = "Турнирный счет 450"     # Account name used for trade operations
 
 
 
@@ -79,6 +80,12 @@ def main():
 
     
         with Client(TOKEN) as client:
+
+            response = client.users.get_accounts()
+            for account in response.accounts:
+                if account.name == ACCOUNT_NAME:
+                    account_id = account.id
+
             while True:
                 for instrument in INSTRUMENTS:
                     r = client.instruments.get_instrument_by(
@@ -113,6 +120,9 @@ def main():
                     ):
                         if candle.volume > instrument["target_volume"]:
                             print(candle.time.astimezone())
+                            max_lots = client.orders.get_max_lots(
+                                GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                            )
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                             print("Low = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
                                   ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
@@ -122,7 +132,7 @@ def main():
                             else:
                                 signal = "BUY"
                                 signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
-                            print("Signal: " + signal + ", " + str(signal_value))
+                            print("Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
                             print("")
                             if MAKE_BEEP:
                                 winsound.Beep(1100, 800)
