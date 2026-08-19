@@ -22,9 +22,9 @@ INSTRUMENTS = [
     {"ticker": 'OJX6', "target_volume": 70},                # апельсиновый сок
     {"ticker": '95U6', "target_volume": 200},               # бензин аи95
     {"ticker": 'NGU6', "target_volume": 4000},              # природный газ
-    {"ticker": 'BRV6', "target_volume": 4500},              # нефть Brent
-    {"ticker": 'ETHUSDperpA', "target_volume": 800000},     # Neo etherium
-    {"ticker": 'BTCUSDperpA', "target_volume": 400000}      # Neo bitcoin
+    {"ticker": 'BRV6', "target_volume": 4500}              # нефть Brent
+    # {"ticker": 'ETHUSDperpA', "target_volume": 800000},     # Neo etherium
+    # {"ticker": 'BTCUSDperpA', "target_volume": 400000}      # Neo bitcoin
 ]
 SLEEP_TIME = 30                         # seconds - loop for alerting
 TIME_DELTA = 1                          # minutes - to look in the past for candles
