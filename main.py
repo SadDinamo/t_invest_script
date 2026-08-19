@@ -123,13 +123,13 @@ def main():
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).buy_margin_limits.buy_max_lots
-                                signal = "SELL"
+                                signal = "BUY"
                                 signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
                             else:
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).sell_margin_limits.sell_max_lots
-                                signal = "BUY"
+                                signal = "SELL"
                                 signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                             print("Low = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
