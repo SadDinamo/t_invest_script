@@ -3,6 +3,7 @@ import time
 import winsound
 import pandas as pd
 import numpy as np
+import talib
 import smtplib
 from datetime import timedelta, datetime
 from t_tech.invest.exceptions import RequestError
@@ -30,9 +31,10 @@ SLEEP_TIME = 30                         # seconds - loop for alerting
 TIME_DELTA = 1                          # minutes - to look in the past for candles
 MAKE_BEEP = False                       # produce sound beep on trade signal
 MAKE_BALOON = True                      # produce win system baloon on trade signal
-MACD_SHORT_WINDOW = 15
-MACD_LONG_WINDOW = 20
-MACD_SIGNAL_WINDOW = 30
+# MACD_SHORT_WINDOW = 15
+# MACD_LONG_WINDOW = 20
+# MACD_SIGNAL_WINDOW = 30
+RSI_INTERVAL = 14                       # 14 - default RSI
 SEND_MAIL = False                       # Send e-mail alerts
 ACCOUNT_NAME = "Турнирный счет 450"     # Account name used for trade operations
 
@@ -78,10 +80,7 @@ def main():
         print("Connection error")
         print("")
     finally:
-
-    
         with Client(TOKEN) as client:
-
             response = client.users.get_accounts()
             for account in response.accounts:
                 if account.name == ACCOUNT_NAME:
@@ -100,18 +99,12 @@ def main():
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
                         print("Ticker " + r.instrument.ticker + " is not being traded")
 
-                    macd_candles = []
-                    macd_close = []
-                    from_t = TIME_DELTA + MACD_SHORT_WINDOW + MACD_SIGNAL_WINDOW + 2
-                    for candle in client.get_all_candles(
-                        instrument_id=r.instrument.figi,
-                        from_=now() - timedelta(minutes=from_t),
-                        interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
-                        candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
-                    ):
-                        macd_candles.append(candle)
-                        macd_close.append(candle.close.units + candle.close.nano * 1e-9)
-                    # print(macd_close)
+                    # for candle in client.get_all_candles(
+                    #     instrument_id=r.instrument.figi,
+                    #     from_=now() - timedelta(minutes=from_t),
+                    #     interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
+                    #     candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
+                    # ):
 
                     for candle in client.get_all_candles(
                         instrument_id=r.instrument.figi,
@@ -119,6 +112,37 @@ def main():
                         interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
+                        # #   RSi
+                        # candles = []
+                        # for rsi_candle in client.get_all_candles(
+                        #     instrument_id=r.instrument.figi,
+                        #     from_=now() - timedelta(minutes=RSI_INTERVAL+1),
+                        #     interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
+                        #     candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
+                        # ):
+                        #     candles.append(rsi_candle)
+                        # df = pd.DataFrame([
+                        #     {
+                        #         "time": c.time,
+                        #         "open": c.open.units + c.open.nano / 1e9,
+                        #         "high": c.high.units + c.high.nano / 1e9,
+                        #         "low": c.low.units + c.low.nano / 1e9,
+                        #         "close": c.close.units + c.close.nano / 1e9,
+                        #         "volume": c.volume
+                        #     }
+                        #     for c in candles
+                        # ])
+                        # if not df.empty:
+                        #     df["ticker_name"] = r.instrument.name
+                        #     df["time"] = pd.to_datetime(df["time"])
+                        #     df.set_index("time", inplace=True)
+    
+                        #     df["rsi"] = talib.RSI(df["close"], timeperiod=RSI_INTERVAL)
+                        #     # rsi = talib.RSI(df["close"], timeperiod=RSI_INTERVAL)
+                        #     print(df.tail(1))
+
+
+                        #   Volume
                         if candle.volume > instrument["target_volume"]:
                             print(candle.time.astimezone())
                             if (candle.open.units + candle.open.nano * 1e-9) > (candle.close.units + candle.close.nano * 1e-9): # "BUY signal"
