@@ -34,6 +34,8 @@ MAKE_BALOON = True                      # produce win system baloon on trade sig
 # MACD_LONG_WINDOW = 20
 # MACD_SIGNAL_WINDOW = 30
 RSI_INTERVAL = 14                       # 14 - default RSI
+RSI_SELL_LEVEL = 65                     # above this = SELL
+RSI_BUY_LEVEL = 35                      # below this = BUY
 SEND_MAIL = False                       # Send e-mail alerts
 ACCOUNT_NAME = "Турнирный счет 450"     # Account name used for trade operations
 
@@ -104,50 +106,54 @@ def main():
                         interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
-                        # #   RSI
-                        # to_time = datetime.now(timezone.utc)
-                        # from_time = to_time - timedelta(minutes=RSI_INTERVAL)
-                        # response = client.market_data.get_tech_analysis(
-                        #         request = GetTechAnalysisRequest(
-                        #         indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
-                        #         instrument_uid = r.instrument.uid,
-                        #         from_ = from_time,
-                        #         to = to_time,
-                        #         interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
-                        #         type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
-                        #         length = 14
-                        #     )
-                        # )
+                        #   RSI
+                        to_time = datetime.now(timezone.utc)
+                        from_time = to_time - timedelta(minutes=1)
+                        response = client.market_data.get_tech_analysis(
+                                request = GetTechAnalysisRequest(
+                                indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
+                                instrument_uid = r.instrument.uid,
+                                from_ = from_time,
+                                to = to_time,
+                                interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
+                                type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
+                                length = RSI_INTERVAL
+                            )
+                        )
 
-                        # for technical_indicator in response.technical_indicators:
-                        #     # print(technical_indicator.signal)
-                        #     rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
-                        #     date = technical_indicator.timestamp
-                        #     print(f"Тикер: {r.instrument.name}, Дата: {date}, RSI(14): {rsi_value:.2f}")
+                        for technical_indicator in response.technical_indicators:
+                            # print(technical_indicator.signal)
+                            rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
+                            # date = technical_indicator.timestamp
+                            # print(f"Тикер: {r.instrument.name}, Дата: {date}, RSI({RSI_INTERVAL}): {rsi_value:.2f}")
 
                         #   Volume
                         if candle.volume > instrument["target_volume"]:
                             print(candle.time.astimezone())
-                            if (candle.open.units + candle.open.nano * 1e-9) > (candle.close.units + candle.close.nano * 1e-9): # "BUY signal"
+                            if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).buy_margin_limits.buy_max_lots
                                 signal = "BUY"
                                 signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
-                            else:
+                            elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).sell_margin_limits.sell_max_lots
                                 signal = "SELL"
                                 signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
+                            else: # RSI with no signal
+                                signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
+                                signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
                             print("LOW = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
                                   ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
                             print("Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
+                            print(f"RSI = {rsi_value}")
                             print("")
-                            if MAKE_BEEP:
+                            if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
                                 winsound.Beep(1100, 800)
-                            if MAKE_BALOON:
+                            if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
                                 # notification.notify(
                                 #     title=r.instrument.name + " " + str(candle.time.astimezone()),
                                 #     message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
@@ -157,13 +163,13 @@ def main():
                                 toaster = WindowsToaster('TI_script')
                                 newToast = Toast()
                                 newToast.text_fields = [
-                                    r.instrument.name + " " + str(candle.time.astimezone()),
+                                    f"{str(candle.time.astimezone())} {r.instrument.name}",
                                     "Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell)
                                 ]
                                 newToast.on_activated = lambda _: print('Toast clicked!')
                                 toaster.show_toast(newToast)
 
-                            if SEND_MAIL:
+                            if SEND_MAIL and (signal == "BUY" or signal == "SELL"):
                                 # Создаём объект сообщения
                                 msg = EmailMessage()
                                 msg["From"] = "Python@nomail.com"
