@@ -5,13 +5,14 @@ import pandas as pd
 import numpy as np
 import talib
 import smtplib
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
-from t_tech.invest.grpc import Client, SandboxClient, Quotation, GetMaxLotsRequest
+from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
+from t_tech.invest.constants import INVEST_GRPC_API
 from plyer import notification
 from dotenv import load_dotenv
 from email.message import EmailMessage
@@ -80,7 +81,7 @@ def main():
         print("Connection error")
         print("")
     finally:
-        with Client(TOKEN) as client:
+        with Client(TOKEN, target=INVEST_GRPC_API) as client:
             response = client.users.get_accounts()
             for account in response.accounts:
                 if account.name == ACCOUNT_NAME:
@@ -99,48 +100,32 @@ def main():
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
                         print("Ticker " + r.instrument.ticker + " is not being traded")
 
-                    # for candle in client.get_all_candles(
-                    #     instrument_id=r.instrument.figi,
-                    #     from_=now() - timedelta(minutes=from_t),
-                    #     interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
-                    #     candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
-                    # ):
-
                     for candle in client.get_all_candles(
                         instrument_id=r.instrument.figi,
                         from_=now() - timedelta(minutes=TIME_DELTA),
                         interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
-                        # #   RSi
-                        # candles = []
-                        # for rsi_candle in client.get_all_candles(
-                        #     instrument_id=r.instrument.figi,
-                        #     from_=now() - timedelta(minutes=RSI_INTERVAL+1),
-                        #     interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
-                        #     candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
-                        # ):
-                        #     candles.append(rsi_candle)
-                        # df = pd.DataFrame([
-                        #     {
-                        #         "time": c.time,
-                        #         "open": c.open.units + c.open.nano / 1e9,
-                        #         "high": c.high.units + c.high.nano / 1e9,
-                        #         "low": c.low.units + c.low.nano / 1e9,
-                        #         "close": c.close.units + c.close.nano / 1e9,
-                        #         "volume": c.volume
-                        #     }
-                        #     for c in candles
-                        # ])
-                        # if not df.empty:
-                        #     df["ticker_name"] = r.instrument.name
-                        #     df["time"] = pd.to_datetime(df["time"])
-                        #     df.set_index("time", inplace=True)
-    
-                        #     df["rsi"] = talib.RSI(df["close"], timeperiod=RSI_INTERVAL)
-                        #     # rsi = talib.RSI(df["close"], timeperiod=RSI_INTERVAL)
-                        #     print(df.tail(1))
+                        # #   RSI
+                        # to_time = datetime.now(timezone.utc)
+                        # from_time = to_time - timedelta(minutes=RSI_INTERVAL)
+                        # response = client.market_data.get_tech_analysis(
+                        #         request = GetTechAnalysisRequest(
+                        #         indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
+                        #         instrument_uid = r.instrument.uid,
+                        #         from_ = from_time,
+                        #         to = to_time,
+                        #         interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
+                        #         type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
+                        #         length = 14
+                        #     )
+                        # )
 
+                        # for technical_indicator in response.technical_indicators:
+                        #     # print(technical_indicator.signal)
+                        #     rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
+                        #     date = technical_indicator.timestamp
+                        #     print(f"Тикер: {r.instrument.name}, Дата: {date}, RSI(14): {rsi_value:.2f}")
 
                         #   Volume
                         if candle.volume > instrument["target_volume"]:
