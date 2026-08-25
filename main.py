@@ -140,7 +140,7 @@ def main():
                                 signal = "SELL"
                                 signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
                             print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
-                            print("Low = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
+                            print("LOW = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
                                   ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
                             print("Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
                             print("")
