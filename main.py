@@ -10,9 +10,10 @@ from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
-from plyer import notification
+# from plyer import notification
 from dotenv import load_dotenv
 from email.message import EmailMessage
+from windows_toasts import Toast, WindowsToaster
 
 
 INSTRUMENTS = [
@@ -147,12 +148,21 @@ def main():
                             if MAKE_BEEP:
                                 winsound.Beep(1100, 800)
                             if MAKE_BALOON:
-                                notification.notify(
-                                    title=r.instrument.name + " " + str(candle.time.astimezone()),
-                                    message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
-                                    app_name="Python",
-                                    timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
-                                )
+                                # notification.notify(
+                                #     title=r.instrument.name + " " + str(candle.time.astimezone()),
+                                #     message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
+                                #     app_name="Python",
+                                #     timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
+                                # )
+                                toaster = WindowsToaster('TI_script')
+                                newToast = Toast()
+                                newToast.text_fields = [
+                                    r.instrument.name + " " + str(candle.time.astimezone()),
+                                    "Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell)
+                                ]
+                                newToast.on_activated = lambda _: print('Toast clicked!')
+                                toaster.show_toast(newToast)
+
                             if SEND_MAIL:
                                 # Создаём объект сообщения
                                 msg = EmailMessage()
