@@ -1,9 +1,6 @@
 import os
 import time
 import winsound
-import pandas as pd
-import numpy as np
-import talib
 import smtplib
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
