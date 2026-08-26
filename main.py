@@ -18,7 +18,7 @@ from windows_toasts import Toast, WindowsToaster
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
-    {"ticker": 'CCX6', "target_volume": 4450},              # какао
+    {"ticker": 'CCX6', "target_volume": 10000},              # какао
     {"ticker": 'OJX6', "target_volume": 70},                # апельсиновый сок
     {"ticker": '95U6', "target_volume": 200},               # бензин аи95
     {"ticker": 'NGU6', "target_volume": 4000},              # природный газ
