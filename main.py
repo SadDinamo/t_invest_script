@@ -13,7 +13,7 @@ from t_tech.invest.constants import INVEST_GRPC_API
 # from plyer import notification
 from dotenv import load_dotenv
 from email.message import EmailMessage
-from windows_toasts import Toast, WindowsToaster
+from windows_toasts import Toast, WindowsToaster, ToastDuration
 
 
 INSTRUMENTS = [
@@ -163,6 +163,7 @@ def main():
                                 # )
                                 toaster = WindowsToaster('TI_script')
                                 newToast = Toast()
+                                newToast.duration = ToastDuration.Long
                                 newToast.text_fields = [
                                     f"{str(candle.time.astimezone())} {r.instrument.name}",
                                     f"{signal} price = {signal_value}, max_lots = {max_lots}",
