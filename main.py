@@ -78,8 +78,8 @@ def main():
             # accounts = client.users.get_accounts()
             # print(accounts)
     except RequestError:
-        print(local_date_time)
-        print("Connection error")
+        print(Fore.RED + Style.BRIGHT + local_date_time)
+        print(Fore.RED + Style.BRIGHT + "Connection error")
         print("")
     finally:
         with Client(TOKEN, target=INVEST_GRPC_API) as client:
@@ -99,7 +99,7 @@ def main():
                     )
 
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
-                        print("Ticker " + r.instrument.ticker + " is not being traded")
+                        print(Fore.RED + Style.BRIGHT + "Ticker " + r.instrument.ticker + " is not being traded")
 
                     for candle in client.get_all_candles(
                         instrument_id=r.instrument.figi,
@@ -123,14 +123,10 @@ def main():
                         )
 
                         for technical_indicator in response.technical_indicators:
-                            # print(technical_indicator.signal)
                             rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
-                            # date = technical_indicator.timestamp
-                            # print(f"Тикер: {r.instrument.name}, Дата: {date}, RSI({RSI_INTERVAL}): {rsi_value:.2f}")
 
                         #   Volume
                         if candle.volume > instrument["target_volume"]:
-                            print(candle.time.astimezone())
                             if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
@@ -147,11 +143,9 @@ def main():
                                 signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
                                 signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
                                 max_lots = 0
-                            print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
-                            print("LOW = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
-                                  ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
-                            print("Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
-                            print(f"RSI = {rsi_value}")
+                            print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                            print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                            print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
                             print("")
                             if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
                                 winsound.Beep(1100, 800)
@@ -166,7 +160,7 @@ def main():
                                 newToast = Toast()
                                 newToast.duration = ToastDuration.Long
                                 newToast.text_fields = [
-                                    f"{str(candle.time.astimezone())} {r.instrument.name}",
+                                    f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
                                     f"{signal} price = {signal_value}, max_lots = {max_lots}"
                                 ]
                                 newToast.on_activated = lambda _: print('Toast clicked!')
