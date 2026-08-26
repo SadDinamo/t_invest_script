@@ -138,24 +138,21 @@ def main():
                                 ).buy_margin_limits.buy_max_lots
                                 signal = "BUY"
                                 signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
-                                font_color = Fore.GREEN + Style.BRIGHT
                             elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).sell_margin_limits.sell_max_lots
                                 signal = "SELL"
                                 signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
-                                font_color = Fore.RED + Style.BRIGHT
                             else: # RSI with no signal
                                 signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
                                 signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
                                 max_lots = 0
-                                font_color = Fore.WHITE
-                            print(font_color, r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
-                            print(font_color, "LOW = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
+                            print(r.instrument.figi + "  " + r.instrument.name + ", volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell))
+                            print("LOW = " + str(round(candle.low.units + candle.low.nano * 1e-9, 3)) + ", HIGH = " + str(round(candle.high.units + candle.high.nano * 1e-9, 3)) + 
                                   ", OPEN = " + str(round(candle.open.units + candle.open.nano * 1e-9, 3)) + ", CLOSE = " + str(round(candle.close.units + candle.close.nano * 1e-9, 3)))
-                            print(font_color, "Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
-                            print(font_color, f"RSI = {rsi_value}")
+                            print("Signal: " + signal + ", " + str(signal_value) + ", max_lots = " + str(max_lots))
+                            print(f"RSI = {rsi_value}")
                             print("")
                             if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
                                 winsound.Beep(1100, 800)
