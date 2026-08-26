@@ -20,7 +20,6 @@ from colorama import init, Fore, Style
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
     {"ticker": 'CCX6', "target_volume": 10000},              # какао
-    {"ticker": 'OJX6', "target_volume": 70},                # апельсиновый сок
     {"ticker": '95U6', "target_volume": 200},               # бензин аи95
     {"ticker": 'NGU6', "target_volume": 4000},              # природный газ
     {"ticker": 'BRV6', "target_volume": 4500}               # нефть Brent
