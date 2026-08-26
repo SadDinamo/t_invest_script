@@ -3,7 +3,7 @@
 git reset --hard
 git pull
 @echo Starting
-@echo
+@echo(
 CALL .\venv\Scripts\activate
 python main.py
 pause
