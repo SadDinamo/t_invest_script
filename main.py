@@ -168,8 +168,7 @@ def main():
                                 newToast.duration = ToastDuration.Long
                                 newToast.text_fields = [
                                     f"{str(candle.time.astimezone())} {r.instrument.name}",
-                                    f"{signal} price = {signal_value}, max_lots = {max_lots}",
-                                    "Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell)
+                                    f"{signal} price = {signal_value}, max_lots = {max_lots}"
                                 ]
                                 newToast.on_activated = lambda _: print('Toast clicked!')
                                 toaster.show_toast(newToast)
