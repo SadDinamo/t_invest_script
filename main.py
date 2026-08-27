@@ -133,20 +133,28 @@ def main():
                                 ).buy_margin_limits.buy_max_lots
                                 signal = "BUY"
                                 signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
+                                print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                print("")
                             elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
                                 max_lots = client.orders.get_max_lots(
                                     GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                 ).sell_margin_limits.sell_max_lots
                                 signal = "SELL"
                                 signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
+                                print(Fore.RED + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                print(Fore.RED + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                print(Fore.RED + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                print("")
                             else: # RSI with no signal
                                 signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
                                 signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
                                 max_lots = 0
-                            print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                            print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                            print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                            print("")
+                                print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                print("")
                             if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
                                 winsound.Beep(1100, 800)
                             if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
@@ -161,7 +169,8 @@ def main():
                                 newToast.duration = ToastDuration.Long
                                 newToast.text_fields = [
                                     f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
-                                    f"{signal} price = {signal_value}, max_lots = {max_lots}"
+                                    f"{signal} price = {signal_value}, max_lots = {max_lots}",
+                                    f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
                                 ]
                                 newToast.on_activated = lambda _: print('Toast clicked!')
                                 toaster.show_toast(newToast)
