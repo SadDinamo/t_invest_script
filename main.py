@@ -2,6 +2,7 @@ import os
 import time
 import winsound
 import smtplib
+import ctypes
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -16,6 +17,13 @@ from email.message import EmailMessage
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
 
+def on_toast_click(activated_event_args=None):
+    # Get the handle of the current console window
+    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+    if hwnd:
+        # Force the window to restore and bring it to the foreground
+        ctypes.windll.user32.ShowWindow(hwnd, 9)  # 9 = SW_RESTORE
+        ctypes.windll.user32.SetForegroundWindow(hwnd)
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
@@ -172,7 +180,7 @@ def main():
                                     f"{signal} price = {signal_value}, max_lots = {max_lots}",
                                     f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
                                 ]
-                                newToast.on_activated = lambda _: print('Toast clicked!')
+                                newToast.on_activated = on_toast_click()
                                 toaster.show_toast(newToast)
 
                             if SEND_MAIL and (signal == "BUY" or signal == "SELL"):
