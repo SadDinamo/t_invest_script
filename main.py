@@ -3,6 +3,7 @@ import time
 import winsound
 import smtplib
 import ctypes
+import sqlite3
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -11,9 +12,7 @@ from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
-# from plyer import notification
 from dotenv import load_dotenv
-from email.message import EmailMessage
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
 
@@ -38,13 +37,9 @@ SLEEP_TIME = 30                         # seconds - loop for alerting
 TIME_DELTA = 1                          # minutes - to look in the past for candles
 MAKE_BEEP = False                       # produce sound beep on trade signal
 MAKE_BALOON = True                      # produce win system baloon on trade signal
-# MACD_SHORT_WINDOW = 15
-# MACD_LONG_WINDOW = 20
-# MACD_SIGNAL_WINDOW = 30
 RSI_INTERVAL = 14                       # 14 - default RSI
 RSI_SELL_LEVEL = 65                     # above this = SELL
 RSI_BUY_LEVEL = 35                      # below this = BUY
-SEND_MAIL = False                       # Send e-mail alerts
 ACCOUNT_NAME = "Турнирный счет 450"     # Account name used for trade operations
 
 # Init colorama - console font with specified color
@@ -55,8 +50,6 @@ load_dotenv()
 
 # Retrieve the token safely
 TOKEN = os.environ.get("TOKEN")
-YANDEX_LOGIN = os.environ.get("YANDEX_LOGIN")
-YANDEX_PASSWORD = os.environ.get("YANDEX_PASSWORD")
 
 # Instrumants class codes:
 #   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
@@ -182,27 +175,6 @@ def main():
                                 ]
                                 newToast.on_activated = on_toast_click()
                                 toaster.show_toast(newToast)
-
-                            if SEND_MAIL and (signal == "BUY" or signal == "SELL"):
-                                # Создаём объект сообщения
-                                msg = EmailMessage()
-                                msg["From"] = "Python@nomail.com"
-                                msg["To"] = "SadDinamo@Yandex.ru"
-                                msg["Subject"] = "Зарегистирован торговый сигнал"
-                                msg.set_content(r.instrument.name + " " 
-                                                + str(candle.time.astimezone()) + "/n" + 
-                                                "Volume = " + str(candle.volume) + 
-                                                ". Buy = " + str(candle.volume_buy) + 
-                                                ", sell = " + str(candle.volume_sell))
-                                # Подключаемся к SMTP-серверу и отправляем
-                                try:
-                                    with smtplib.SMTP("smtp.yandex.ru", 587) as server:
-                                        server.starttls()  # Запускаем шифрование
-                                        server.login(YANDEX_LOGIN, YANDEX_PASSWORD)
-                                        server.send_message(msg)  # send_message автоматически формирует корректное SMTP-сообщение
-                                    print("Письмо успешно отправлено!")
-                                except Exception as e:
-                                    print(f"Произошла ошибка: {e}")
                 time.sleep(SLEEP_TIME)
 
 if __name__ == "__main__":
