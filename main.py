@@ -51,21 +51,23 @@ load_dotenv()
 TOKEN = os.environ.get("TOKEN")
 
 # Подключение к базе (файл создастся, если его нет)
-with sqlite3.connect('example.db') as conn:
+with sqlite3.connect('tinvest.db') as conn:
     cursor = conn.cursor()
 
     # Создаём таблицу
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS signals (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            tiker TEXT NOT NULL,
+            ticker TEXT NOT NULL,
             date DATETIME NOT NULL,
             open real,
             close real,
             high real,
             low real,
             rsi_interval int,
-            rsi_value real
+            rsi_value real,
+            candle_volume_buy,
+            candle_volume_sell
         )
     ''')
 
@@ -139,47 +141,60 @@ def main():
 
                         #   Volume
                         if candle.volume > instrument["target_volume"]:
-                            if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
-                                max_lots = client.orders.get_max_lots(
-                                    GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
-                                ).buy_margin_limits.buy_max_lots
-                                signal = "BUY"
-                                signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
-                                print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                print("")
-                            elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
-                                max_lots = client.orders.get_max_lots(
-                                    GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
-                                ).sell_margin_limits.sell_max_lots
-                                signal = "SELL"
-                                signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
-                                print(Fore.RED + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                print(Fore.RED + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                print(Fore.RED + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                print("")
-                            else: # RSI with no signal
-                                signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
-                                signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
-                                max_lots = 0
-                                print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                print("")
-                            if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
-                                winsound.Beep(1100, 800)
-                            if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
-                                toaster = WindowsToaster('TI_script')
-                                newToast = Toast()
-                                newToast.duration = ToastDuration.Long
-                                newToast.text_fields = [
-                                    f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
-                                    f"{signal} price = {signal_value}, max_lots = {max_lots}",
-                                    f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
-                                ]
-                                newToast.on_activated = on_toast_click()
-                                toaster.show_toast(newToast)
+                            # Check if this candle already written in db
+                            cursor.execute(
+                                'SELECT * FROM signals WHERE ticker = ? AND date = ?',
+                                (r.instrument.figi, candle.time.astimezone())
+                            )
+                            rows = cursor.fetchall()
+                            if rows.count > 0:
+                                if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
+                                    max_lots = client.orders.get_max_lots(
+                                        GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                    ).buy_margin_limits.buy_max_lots
+                                    signal = "BUY"
+                                    signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
+                                    print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                    print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                    print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                    print("")
+                                elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
+                                    max_lots = client.orders.get_max_lots(
+                                        GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                    ).sell_margin_limits.sell_max_lots
+                                    signal = "SELL"
+                                    signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
+                                    print(Fore.RED + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                    print(Fore.RED + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                    print(Fore.RED + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                    print("")
+                                else: # RSI with no signal
+                                    signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
+                                    signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
+                                    max_lots = 0
+                                    print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                    print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                    print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                    print("")
+                                if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
+                                    winsound.Beep(1100, 800)
+                                if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
+                                    toaster = WindowsToaster('TI_script')
+                                    newToast = Toast()
+                                    newToast.duration = ToastDuration.Long
+                                    newToast.text_fields = [
+                                        f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
+                                        f"{signal} price = {signal_value}, max_lots = {max_lots}",
+                                        f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
+                                    ]
+                                    newToast.on_activated = on_toast_click()
+                                    toaster.show_toast(newToast)
+                                # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
+                                    cursor.execute(
+                                        'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                        ({r.instrument.figi}, {candle.time.astimezone()}, {candle.open}, {candle.close}, {candle.high}, {candle.low}, {RSI_INTERVAL}, {rsi_value}, {candle.volume_buy}, {candle.volume_sell})
+                                    )
+                                    conn.commit()  # Сохраняем изменения
                 time.sleep(SLEEP_TIME)
 
 if __name__ == "__main__":
