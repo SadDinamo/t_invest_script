@@ -1,7 +1,6 @@
 import os
 import time
 import winsound
-import smtplib
 import ctypes
 import sqlite3
 from datetime import timedelta, datetime, timezone
@@ -51,19 +50,31 @@ load_dotenv()
 # Retrieve the token safely
 TOKEN = os.environ.get("TOKEN")
 
+# Подключение к базе (файл создастся, если его нет)
+with sqlite3.connect('example.db') as conn:
+    cursor = conn.cursor()
+
+    # Создаём таблицу
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS signals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tiker TEXT NOT NULL,
+            date DATETIME NOT NULL,
+            open real,
+            close real,
+            high real,
+            low real,
+            rsi_interval int,
+            rsi_value real
+        )
+    ''')
+
 # Instrumants class codes:
 #   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
 #   FQBR:       MOEX Foreign shares
 #   TQCB:       MOEX Corporate bonds
 #   TQOB:       MOEX Government bonds (OFZ)
 #   SPBFUT:     SPB Exchange Futures market
-
-# def calculate_macd(prices, fast, slow, signal):
-#     ema_fast = np.expincov(fast, prices)
-#     ema_slow = np.expincov(slow, prices)
-#     macd_line = ema_fast - ema_slow
-#     signal_line = np.expincov(signal, macd_line)
-#     return macd_line, signal_line
 
 def main():
 
@@ -159,12 +170,6 @@ def main():
                             if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
                                 winsound.Beep(1100, 800)
                             if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
-                                # notification.notify(
-                                #     title=r.instrument.name + " " + str(candle.time.astimezone()),
-                                #     message="Volume = " + str(candle.volume) + ". Buy = " + str(candle.volume_buy) + ", sell = " + str(candle.volume_sell),
-                                #     app_name="Python",
-                                #     timeout=SLEEP_TIME # Duration in seconds the notification stays on screen
-                                # )
                                 toaster = WindowsToaster('TI_script')
                                 newToast = Toast()
                                 newToast.duration = ToastDuration.Long
