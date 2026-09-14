@@ -144,10 +144,10 @@ def main():
                             # Check if this candle already written in db
                             cursor.execute(
                                 'SELECT * FROM signals WHERE ticker = ? AND date = ?',
-                                (r.instrument.figi, candle.time.astimezone())
+                                (r.instrument.figi, candle.time.astimezone().isoformat())
                             )
                             rows = cursor.fetchall()
-                            if rows.count > 0:
+                            if len(rows) == 0:
                                 if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
                                     max_lots = client.orders.get_max_lots(
                                         GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
@@ -190,11 +190,22 @@ def main():
                                     newToast.on_activated = on_toast_click()
                                     toaster.show_toast(newToast)
                                 # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
-                                    cursor.execute(
-                                        'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                                        ({r.instrument.figi}, {candle.time.astimezone()}, {candle.open}, {candle.close}, {candle.high}, {candle.low}, {RSI_INTERVAL}, {rsi_value}, {candle.volume_buy}, {candle.volume_sell})
+                                cursor.execute(
+                                    'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                    (
+                                        r.instrument.figi,
+                                        candle.time.astimezone().isoformat(),
+                                        round(candle.open.units + candle.open.nano * 1e-9, 3),
+                                        round(candle.close.units + candle.close.nano * 1e-9, 3),
+                                        round(candle.high.units + candle.high.nano * 1e-9, 3), 
+                                        round(candle.low.units + candle.low.nano * 1e-9, 3), 
+                                        RSI_INTERVAL, 
+                                        rsi_value, 
+                                        candle.volume_buy, 
+                                        candle.volume_sell
                                     )
-                                    conn.commit()  # Сохраняем изменения
+                                )
+                                conn.commit()  # Сохраняем изменения
                 time.sleep(SLEEP_TIME)
 
 if __name__ == "__main__":
