@@ -33,14 +33,17 @@ INSTRUMENTS = [
     # {"ticker": 'ETHUSDperpA', "target_volume": 800000},     # Neo etherium
     # {"ticker": 'BTCUSDperpA', "target_volume": 400000}      # Neo bitcoin
 ]
-SLEEP_TIME = 30                         # seconds - loop for alerting
-TIME_DELTA = 1                          # minutes - to look in the past for candles
-MAKE_BEEP = False                       # produce sound beep on trade signal
-MAKE_BALOON = True                      # produce win system baloon on trade signal
-RSI_INTERVAL = 14                       # 14 - default RSI
-RSI_SELL_LEVEL = 65                     # above this = SELL
-RSI_BUY_LEVEL = 35                      # below this = BUY
-ACCOUNT_NAME = "Турнирный счет 450"     # Account name used for trade operations
+SLEEP_TIME = 30                                 # seconds - loop for alerting
+TIME_DELTA = 1                                  # minutes - to look in the past for candles
+MAKE_BEEP = False                               # produce sound beep on trade signal
+MAKE_BALOON = True                              # produce win system baloon on trade signal
+RSI_MINUTE_INTERVAL = 14                        # 14 - default minute RSI
+RSI_MINUTE_SELL_LEVEL = 65                      # above this = minute RSI SELL signal
+RSI_MINUTE_BUY_LEVEL = 35                       # below this = minute RSI BUY signal
+RSI_5MIN_INTERVAL = 14
+RSI_5MIN_SELL_LEVEL = 65
+RSI_5MIN_BUY_LEVEL = 35
+ACCOUNT_NAME = "Турнирный счет 450"             # Account name used for trade operations
 
 # Init colorama - console font with specified color
 init(autoreset=True)
@@ -122,7 +125,7 @@ def main():
                         interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
-                        #   RSI
+                        # RSI
                         to_time = datetime.now(timezone.utc)
                         from_time = to_time - timedelta(minutes=1)
                         response = client.market_data.get_tech_analysis(
@@ -133,7 +136,7 @@ def main():
                                 to = to_time,
                                 interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
                                 type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
-                                length = RSI_INTERVAL
+                                length = RSI_MINUTE_INTERVAL
                             )
                         )
 
@@ -149,7 +152,7 @@ def main():
                             )
                             rows = cursor.fetchall()
                             if len(rows) == 0:
-                                if (rsi_value < RSI_BUY_LEVEL): # "BUY signal"
+                                if (rsi_value < RSI_MINUTE_BUY_LEVEL): # "BUY signal"
                                     max_lots = client.orders.get_max_lots(
                                         GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                     ).buy_margin_limits.buy_max_lots
@@ -159,7 +162,7 @@ def main():
                                     print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
                                     print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
                                     print("")
-                                elif (rsi_value > RSI_SELL_LEVEL): # "SELL signal"
+                                elif (rsi_value > RSI_MINUTE_SELL_LEVEL): # "SELL signal"
                                     max_lots = client.orders.get_max_lots(
                                         GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
                                     ).sell_margin_limits.sell_max_lots
@@ -200,7 +203,7 @@ def main():
                                         round(candle.close.units + candle.close.nano * 1e-9, 3),
                                         round(candle.high.units + candle.high.nano * 1e-9, 3), 
                                         round(candle.low.units + candle.low.nano * 1e-9, 3), 
-                                        RSI_INTERVAL, 
+                                        RSI_MINUTE_INTERVAL, 
                                         rsi_value, 
                                         candle.volume_buy, 
                                         candle.volume_sell
