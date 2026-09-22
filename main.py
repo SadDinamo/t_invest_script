@@ -25,13 +25,13 @@ def on_toast_click(activated_event_args=None):
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
-    {"ticker": 'CCX6', "target_volume": 10000},              # какао
+    {"ticker": 'CCX6', "target_volume": 10000},             # какао
     {"ticker": '95U6', "target_volume": 200},               # бензин аи95
+    {"ticker": 'PTZ6', "target_volume": 300},               # платина
+    {"ticker": 'PDZ6', "target_volume": 400},               # палладий
     {"ticker": 'NGU6', "target_volume": 6500},              # природный газ
     {"ticker": 'NGV6', "target_volume": 6500},              # природный газ
     {"ticker": 'BRV6', "target_volume": 4500}               # нефть Brent
-    # {"ticker": 'ETHUSDperpA', "target_volume": 800000},     # Neo etherium
-    # {"ticker": 'BTCUSDperpA', "target_volume": 400000}      # Neo bitcoin
 ]
 SLEEP_TIME = 30                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
