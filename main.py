@@ -15,13 +15,8 @@ from dotenv import load_dotenv
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
 
-def on_toast_click(activated_event_args=None):
-    # Get the handle of the current console window
-    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-    if hwnd:
-        # Force the window to restore and bring it to the foreground
-        ctypes.windll.user32.ShowWindow(hwnd, 9)  # 9 = SW_RESTORE
-        ctypes.windll.user32.SetForegroundWindow(hwnd)
+
+# CONSTANTS VALUE
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
@@ -37,6 +32,7 @@ SLEEP_TIME = 30                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
 MAKE_BEEP = False                               # produce sound beep on trade signal
 MAKE_BALOON = True                              # produce win system baloon on trade signal
+RSI_INTERVAL = 14                               # RSI default interval
 RSI_MINUTE_INTERVAL = 14                        # 14 - default minute RSI
 RSI_MINUTE_SELL_LEVEL = 65                      # above this = minute RSI SELL signal
 RSI_MINUTE_BUY_LEVEL = 35                       # below this = minute RSI BUY signal
@@ -44,6 +40,52 @@ RSI_5MIN_INTERVAL = 14
 RSI_5MIN_SELL_LEVEL = 65
 RSI_5MIN_BUY_LEVEL = 35
 ACCOUNT_NAME = "Турнирный счет 450"             # Account name used for trade operations
+
+
+# FUNCTIONS SECTION
+
+def on_toast_click(activated_event_args=None):
+    # Get the handle of the current console window
+    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
+    if hwnd:
+        # Force the window to restore and bring it to the foreground
+        ctypes.windll.user32.ShowWindow(hwnd, 9)  # 9 = SW_RESTORE
+        ctypes.windll.user32.SetForegroundWindow(hwnd)
+
+# def get_rsi_value_for_last_candle(
+#         instrument_id,
+#         interval = CandleInterval.CANDLE_INTERVAL_1_MIN
+#     ):
+#         match interval:
+#             case CandleInterval.CANDLE_INTERVAL_1_MIN:
+#                 to_time = datetime.now(timezone.utc)
+#                 from_time = to_time - timedelta(minutes=1)
+#             case CandleInterval.CANDLE_INTERVAL_2_MIN:
+#                 to_time = datetime.now(timezone.utc)
+#                 from_time = to_time - timedelta(minutes=2)
+#         try:
+#             with Client(TOKEN) as client:
+#                 response = client.market_data.get_tech_analysis(
+#                     request = GetTechAnalysisRequest(
+#                         indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
+#                         instrument_uid = instrument_id,
+#                         from_ = from_time,
+#                         to = to_time,
+#                         interval = interval,
+#                         type_of_price = GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
+#                         length = RSI_INTERVAL
+#                     )
+#                 )
+#         except RequestError as e:
+#             print(Fore.RED + Style.BRIGHT + local_date_time)
+#             print(Fore.RED + Style.BRIGHT + f"Request error: {e}")
+#             print(Fore.RED + Style.DIM f"Трассировка: {e.__traceback__}")
+#             print("")
+#         else:
+#             rsi_value = response.technical_indicators[0].signal.units + response.technical_indicators[0].signal.nano / 1e9
+#             print(f"RSI={rsi_value}")
+            
+
 
 # Init colorama - console font with specified color
 init(autoreset=True)
