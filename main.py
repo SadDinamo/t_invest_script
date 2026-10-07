@@ -20,7 +20,7 @@ from colorama import init, Fore, Style
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 7500},              # кофе
-    {"ticker": 'CCX6', "target_volume": 10000},             # какао
+    {"ticker": 'CCX6', "target_volume": 25000},             # какао
     {"ticker": '95U6', "target_volume": 200},               # бензин аи95
     {"ticker": 'PTZ6', "target_volume": 300},               # платина
     {"ticker": 'PDZ6', "target_volume": 400},               # палладий
