@@ -139,7 +139,7 @@ def main():
             # print(accounts)
     except RequestError:
         print(Fore.RED + Style.BRIGHT + local_date_time)
-        print(Fore.RED + Style.BRIGHT + "Connection error")
+        print(Fore.RED + Style.BRIGHT + "Connection error on start")
         print("")
     finally:
         with Client(TOKEN, target=INVEST_GRPC_API) as client:
@@ -168,90 +168,96 @@ def main():
                         candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
                     ):
                         # RSI
-                        to_time = datetime.now(timezone.utc)
-                        from_time = to_time - timedelta(minutes=1)
-                        response = client.market_data.get_tech_analysis(
-                                request = GetTechAnalysisRequest(
-                                indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
-                                instrument_uid = r.instrument.uid,
-                                from_ = from_time,
-                                to = to_time,
-                                interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
-                                type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
-                                length = RSI_MINUTE_INTERVAL
-                            )
-                        )
-
-                        for technical_indicator in response.technical_indicators:
-                            rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
-
-                        #   Volume
-                        if candle.volume > instrument["target_volume"]:
-                            # Check if this candle already written in db
-                            cursor.execute(
-                                'SELECT * FROM signals WHERE ticker = ? AND date = ?',
-                                (r.instrument.figi, candle.time.astimezone().isoformat())
-                            )
-                            rows = cursor.fetchall()
-                            if len(rows) == 0:
-                                if (rsi_value < RSI_MINUTE_BUY_LEVEL): # "BUY signal"
-                                    max_lots = client.orders.get_max_lots(
-                                        GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
-                                    ).buy_margin_limits.buy_max_lots
-                                    signal = "BUY"
-                                    signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
-                                    print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                    print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                    print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                    print("")
-                                elif (rsi_value > RSI_MINUTE_SELL_LEVEL): # "SELL signal"
-                                    max_lots = client.orders.get_max_lots(
-                                        GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
-                                    ).sell_margin_limits.sell_max_lots
-                                    signal = "SELL"
-                                    signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
-                                    print(Fore.RED + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                    print(Fore.RED + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                    print(Fore.RED + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                    print("")
-                                else: # RSI with no signal
-                                    signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
-                                    signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
-                                    max_lots = 0
-                                    print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
-                                    print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
-                                    print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
-                                    print("")
-                                if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
-                                    winsound.Beep(1100, 800)
-                                if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
-                                    toaster = WindowsToaster('TI_script')
-                                    newToast = Toast()
-                                    newToast.duration = ToastDuration.Long
-                                    newToast.text_fields = [
-                                        f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
-                                        f"{signal} price = {signal_value}, max_lots = {max_lots}",
-                                        f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
-                                    ]
-                                    newToast.on_activated = on_toast_click()
-                                    toaster.show_toast(newToast)
-                                # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
-                                cursor.execute(
-                                    'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                                    (
-                                        r.instrument.figi,
-                                        candle.time.astimezone().isoformat(),
-                                        round(candle.open.units + candle.open.nano * 1e-9, 3),
-                                        round(candle.close.units + candle.close.nano * 1e-9, 3),
-                                        round(candle.high.units + candle.high.nano * 1e-9, 3), 
-                                        round(candle.low.units + candle.low.nano * 1e-9, 3), 
-                                        RSI_MINUTE_INTERVAL, 
-                                        rsi_value, 
-                                        candle.volume_buy, 
-                                        candle.volume_sell
-                                    )
+                        try:
+                            to_time = datetime.now(timezone.utc)
+                            from_time = to_time - timedelta(minutes=1)
+                            response = client.market_data.get_tech_analysis(
+                                    request = GetTechAnalysisRequest(
+                                    indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
+                                    instrument_uid = r.instrument.uid,
+                                    from_ = from_time,
+                                    to = to_time,
+                                    interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
+                                    type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
+                                    length = RSI_MINUTE_INTERVAL
                                 )
-                                conn.commit()  # Сохраняем изменения
+                            )
+
+                            for technical_indicator in response.technical_indicators:
+                                rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
+                        except RequestError:
+                            print(Fore.RED + Style.BRIGHT + local_date_time)
+                            print(Fore.RED + Style.BRIGHT + "Connection error on RSI")
+                            print("")
+                        finally:
+
+                            #   Volume
+                            if candle.volume > instrument["target_volume"]:
+                                # Check if this candle already written in db
+                                cursor.execute(
+                                    'SELECT * FROM signals WHERE ticker = ? AND date = ?',
+                                    (r.instrument.figi, candle.time.astimezone().isoformat())
+                                )
+                                rows = cursor.fetchall()
+                                if len(rows) == 0:
+                                    if (rsi_value < RSI_MINUTE_BUY_LEVEL): # "BUY signal"
+                                        max_lots = client.orders.get_max_lots(
+                                            GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                        ).buy_margin_limits.buy_max_lots
+                                        signal = "BUY"
+                                        signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
+                                        print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                        print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                        print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                        print("")
+                                    elif (rsi_value > RSI_MINUTE_SELL_LEVEL): # "SELL signal"
+                                        max_lots = client.orders.get_max_lots(
+                                            GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
+                                        ).sell_margin_limits.sell_max_lots
+                                        signal = "SELL"
+                                        signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
+                                        print(Fore.RED + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                        print(Fore.RED + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                        print(Fore.RED + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                        print("")
+                                    else: # RSI with no signal
+                                        signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
+                                        signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
+                                        max_lots = 0
+                                        print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
+                                        print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
+                                        print(f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
+                                        print("")
+                                    if MAKE_BEEP and (signal == "BUY" or signal == "SELL"):
+                                        winsound.Beep(1100, 800)
+                                    if MAKE_BALOON and (signal == "BUY" or signal == "SELL"):
+                                        toaster = WindowsToaster('TI_script')
+                                        newToast = Toast()
+                                        newToast.duration = ToastDuration.Long
+                                        newToast.text_fields = [
+                                            f"{str(candle.time.astimezone().strftime("%H:%M"))} - {r.instrument.name}",
+                                            f"{signal} price = {signal_value}, max_lots = {max_lots}",
+                                            f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
+                                        ]
+                                        newToast.on_activated = on_toast_click()
+                                        toaster.show_toast(newToast)
+                                    # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
+                                    cursor.execute(
+                                        'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                        (
+                                            r.instrument.figi,
+                                            candle.time.astimezone().isoformat(),
+                                            round(candle.open.units + candle.open.nano * 1e-9, 3),
+                                            round(candle.close.units + candle.close.nano * 1e-9, 3),
+                                            round(candle.high.units + candle.high.nano * 1e-9, 3), 
+                                            round(candle.low.units + candle.low.nano * 1e-9, 3), 
+                                            RSI_MINUTE_INTERVAL, 
+                                            rsi_value, 
+                                            candle.volume_buy, 
+                                            candle.volume_sell
+                                        )
+                                    )
+                                    conn.commit()  # Сохраняем изменения
                 time.sleep(SLEEP_TIME)
 
 if __name__ == "__main__":
