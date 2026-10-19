@@ -187,7 +187,7 @@ def main():
                                 for technical_indicator in response.technical_indicators:
                                     rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
                             except RequestError:
-                                print(Fore.RED + Style.BRIGHT + local_date_time)
+                                print(Fore.RED + Style.BRIGHT + datetime.now().strftime("%d.%m.%Y %H:%M"))
                                 print(Fore.RED + Style.BRIGHT + "Connection error on RSI")
                                 print("")
                             finally:
