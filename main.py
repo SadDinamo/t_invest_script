@@ -7,7 +7,7 @@ from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
-from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, MoneyValue
+from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, StopOrderExpirationType
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
@@ -20,13 +20,13 @@ from colorama import init, Fore, Style
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 20000},                          # кофе
-    {"ticker": 'CCX6', "target_volume": 35000},                         # какао
-    {"ticker": '95U6', "target_volume": 200},                           # бензин аи95
-    {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина
-    {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий
-    {"ticker": 'NGU6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    {"ticker": 'BRV6', "target_volume": 4500}                           # нефть Brent
+    # {"ticker": 'CCX6', "target_volume": 35000},                         # какао
+    # {"ticker": '95U6', "target_volume": 200},                           # бензин аи95
+    # {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина
+    # {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий
+    # {"ticker": 'NGU6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
+    # {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
+    # {"ticker": 'BRV6', "target_volume": 4500}                           # нефть Brent
 ]
 SLEEP_TIME = 10                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
@@ -44,11 +44,15 @@ ACCOUNT_NAME = "Турнирный счет 450"             # Account name used
 
 # FUNCTIONS SECTION
 
-def create_trailing_take_profit(client: , figi: str, quantity: int, account_id: str) -> dict:
+def decimal_to_quotation(): # TODO::
+    return 1
+
+def create_trailing_take_profit(client: Client, figi: str, quantity: int, account_id: str) -> dict:
     """
     Создаёт заявку take-profit с типом трейлинг-стоп.
 
     Args:
+        client: grpc Client object.
         figi: FIGI-код инструмента.
         quantity: Количество лотов.
         account_id: ID аккаунта.
@@ -63,9 +67,9 @@ def create_trailing_take_profit(client: , figi: str, quantity: int, account_id: 
     #         response = create_trailing_take_profit("BBG004730ZJ9", 1, "ваш_account_id")
     #         print("ID заявки:", response.stop_order_id)
     
-    # Рассчитываем цену (на 5% ниже последней цены)
+    # Рассчитываем цену (на .35% ниже последней цены) # TODO:: переписать под макс цену
     last_price = client.market_data.get_last_prices(figi=[figi]).last_prices.price
-    calculated_price = last_price - last_price * Decimal('0.05')  # 5% вниз
+    calculated_price = last_price - last_price * 0.0035  # .35% вниз
     price = decimal_to_quotation(calculated_price)
     stop_price = decimal_to_quotation(calculated_price) 
 
@@ -165,7 +169,6 @@ def main():
             # Get user info
             response = client.users.get_info()
             # print(response)
-
             # Provide Accounts info
             # accounts = client.users.get_accounts()
             # print(accounts)
