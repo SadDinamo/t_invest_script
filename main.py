@@ -7,7 +7,7 @@ from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
-from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, TrailingValueType, MoneyValue
+from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, MoneyValue
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
@@ -44,7 +44,7 @@ ACCOUNT_NAME = "Турнирный счет 450"             # Account name used
 
 # FUNCTIONS SECTION
 
-def create_trailing_take_profit(figi: str, quantity: int, account_id: str) -> dict:
+def create_trailing_take_profit(client: , figi: str, quantity: int, account_id: str) -> dict:
     """
     Создаёт заявку take-profit с типом трейлинг-стоп.
 
@@ -93,6 +93,22 @@ def create_trailing_take_profit(figi: str, quantity: int, account_id: str) -> di
 
     return client.stop_orders.post_stop_order(**request)
 
+
+def create_limit_stop_loss(figi: str, quantity: int, account_id: str) -> dict:
+    """
+    Создаёт заявку stop-loss с типом лимит.
+
+    Args:
+        figi: FIGI-код инструмента.
+        quantity: Количество лотов.
+        account_id: ID аккаунта.
+
+    Returns:
+        Ответ от API с ID заявки.
+    """
+    
+    
+    return client.stop_orders.post_stop_order(**request)
 
 
 def on_toast_click(activated_event_args=None):
