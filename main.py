@@ -7,8 +7,7 @@ from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
-from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, TrailingValueType,
-    MoneyValue
+from t_tech.invest import CandleInterval, StopOrderDirection, PostStopOrderRequest, TakeProfitType, StopOrderType, TrailingValueType, MoneyValue
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
