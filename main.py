@@ -20,13 +20,13 @@ from colorama import init, Fore, Style
 
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 20000},                          # кофе
-    # {"ticker": 'CCX6', "target_volume": 35000},                         # какао
-    # {"ticker": '95U6', "target_volume": 200},                           # бензин аи95
-    # {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина
-    # {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий
-    # {"ticker": 'NGU6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    # {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    # {"ticker": 'BRV6', "target_volume": 4500}                           # нефть Brent
+    {"ticker": 'CCX6', "target_volume": 35000},                         # какао
+    {"ticker": '95U6', "target_volume": 200},                           # бензин аи95
+    {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина
+    {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий
+    {"ticker": 'NGU6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
+    {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
+    {"ticker": 'BRV6', "target_volume": 4500}                           # нефть Brent
 ]
 SLEEP_TIME = 10                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
