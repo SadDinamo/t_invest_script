@@ -54,9 +54,9 @@ INSTRUMENTS = [
     {"ticker": 'NGV6', "target_volume": 21000, "cost_price": 2.5},      # природный газ 10 2026
     {"ticker": 'NGZ6', "target_volume": 21000, "cost_price": 2.5},      # природный газ 12 2026
     {"ticker": 'NGJ7', "target_volume": 21000, "cost_price": 2.5},      # природный газ 01 2027
-    {"ticker": 'BRX6', "target_volume": 4500},                          # нефть Brent 11 2026
-    {"ticker": 'BRF7', "target_volume": 4500},                          # нефть Brent 01 2027
-    {"ticker": 'BRG7', "target_volume": 4500},                          # нефть Brent 02 2027
+    {"ticker": 'BRX6', "target_volume": 8000},                          # нефть Brent 11 2026
+    {"ticker": 'BRF7', "target_volume": 8000},                          # нефть Brent 01 2027
+    {"ticker": 'BRG7', "target_volume": 8000},                          # нефть Brent 02 2027
 ]
 SLEEP_TIME = 10                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
