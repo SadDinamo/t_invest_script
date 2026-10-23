@@ -19,14 +19,21 @@ from colorama import init, Fore, Style
 # CONSTANTS VALUE
 
 INSTRUMENTS = [
-    {"ticker": 'KCX6', "target_volume": 20000},                          # кофе
-    {"ticker": 'CCX6', "target_volume": 35000},                         # какао
-    {"ticker": '95U6', "target_volume": 200},                           # бензин аи95
-    {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина
-    {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий
-    {"ticker": 'NGU6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ
-    {"ticker": 'BRV6', "target_volume": 4500}                           # нефть Brent
+    {"ticker": 'KCX6', "target_volume": 20000},                         # кофе 11 2026
+    {"ticker": 'KCG7', "target_volume": 20000},                         # кофе 02 2027
+    {"ticker": 'CCX6', "target_volume": 35000},                         # какао 11 2026
+    {"ticker": 'CCG7', "target_volume": 35000},                         # какао 02 2027
+    {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 1006},       # платина 12 2026
+    {"ticker": 'PTH7', "target_volume": 300, "cost_price": 1006},       # платина 03 2027
+    {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 1080},       # палладий 12 2026
+    {"ticker": 'PDH7', "target_volume": 750, "cost_price": 1080},       # палладий 03 2027
+    {"ticker": 'NGX6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 11 2026
+    {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 10 2026
+    {"ticker": 'NGZ6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 12 2026
+    {"ticker": 'NGJ7', "target_volume": 6500, "cost_price": 2.5},       # природный газ 01 2027
+    {"ticker": 'BRX6', "target_volume": 4500}                           # нефть Brent 11 2026
+    {"ticker": 'BRF7', "target_volume": 4500}                           # нефть Brent 01 2027
+    {"ticker": 'BRG7', "target_volume": 4500}                           # нефть Brent 02 2027
 ]
 SLEEP_TIME = 10                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
