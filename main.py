@@ -50,10 +50,10 @@ INSTRUMENTS = [
     {"ticker": 'PDH7', "target_volume": 750, "cost_price": 975},        # палладий 03 2027
     {"ticker": 'OJX6', "target_volume": 200, "cost_price": 1.35},       # апельсиновый сок 11 2026
     {"ticker": 'OJF7', "target_volume": 200, "cost_price": 1.35},       # апельсиновый сок 01 2027
-    {"ticker": 'NGX6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 11 2026
-    {"ticker": 'NGV6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 10 2026
-    {"ticker": 'NGZ6', "target_volume": 6500, "cost_price": 2.5},       # природный газ 12 2026
-    {"ticker": 'NGJ7', "target_volume": 6500, "cost_price": 2.5},       # природный газ 01 2027
+    {"ticker": 'NGX6', "target_volume": 21000, "cost_price": 2.5},      # природный газ 11 2026
+    {"ticker": 'NGV6', "target_volume": 21000, "cost_price": 2.5},      # природный газ 10 2026
+    {"ticker": 'NGZ6', "target_volume": 21000, "cost_price": 2.5},      # природный газ 12 2026
+    {"ticker": 'NGJ7', "target_volume": 21000, "cost_price": 2.5},      # природный газ 01 2027
     {"ticker": 'BRX6', "target_volume": 4500},                          # нефть Brent 11 2026
     {"ticker": 'BRF7', "target_volume": 4500},                          # нефть Brent 01 2027
     {"ticker": 'BRG7', "target_volume": 4500},                          # нефть Brent 02 2027
