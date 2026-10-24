@@ -200,6 +200,7 @@ with sqlite3.connect('tinvest.db') as conn:
         CREATE TABLE IF NOT EXISTS signals (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             ticker TEXT NOT NULL,
+            description TEXT,
             date DATETIME NOT NULL,
             open real,
             close real,
@@ -338,9 +339,10 @@ def main():
                                             toaster.show_toast(newToast)
                                         # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
                                         cursor.execute(
-                                            'INSERT INTO signals (ticker, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                                            'INSERT INTO signals (ticker, description, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
                                             (
                                                 r.instrument.figi,
+                                                r.instrument.name,
                                                 candle.time.astimezone().isoformat(),
                                                 round(candle.open.units + candle.open.nano * 1e-9, 3),
                                                 round(candle.close.units + candle.close.nano * 1e-9, 3),
