@@ -14,6 +14,8 @@ from t_tech.invest.constants import INVEST_GRPC_API
 from dotenv import load_dotenv
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
+from decimal import Decimal
+from typing import Union
 
 
 # CONSTANTS VALUE
@@ -128,21 +130,48 @@ def create_trailing_take_profit(client: Client, figi: str, quantity: int, accoun
     return client.stop_orders.post_stop_order(**request)
 
 
-def create_limit_stop_loss(figi: str, quantity: int, account_id: str) -> dict:
+def create_limit_stop_loss(
+        client: Client,
+        figi: str, 
+        quantity: int, 
+        account_id: str, 
+        stop_price: Union[Decimal, float, int], 
+        limit_price: Union[Decimal, float, int]
+    ) -> dict:
     """
-    Создаёт заявку stop-loss с типом лимит.
+    Создаёт лимитную стоп-лосс заявку (Выход из позиции при падении цены).
 
     Args:
         figi: FIGI-код инструмента.
         quantity: Количество лотов.
         account_id: ID аккаунта.
+        stop_price: Цена активации стоп-заявки.
+        limit_price: Лимитная цена, по которой заявка выставится в стакан.
 
     Returns:
         Ответ от API с ID заявки.
     """
     
+    # Преобразуем цены в формат Quotation, требуемый API
+    stop_price_quotation = decimal_to_quotation(Decimal(str(stop_price)))
+    limit_price_quotation = decimal_to_quotation(Decimal(str(limit_price)))
+
+    # Формируем запрос на выставление стоп-ордера
+    request = PostStopOrderRequest(
+        figi=figi,
+        quantity=quantity,
+        price=limit_price_quotation,          # Цена исполнения в стакане
+        stop_price=stop_price_quotation,    # Цена триггера (активации)
+        direction=StopOrderDirection.STOP_ORDER_DIRECTION_SELL, # Продажа для закрытия лонга
+        account_id=account_id,
+        stop_order_type=StopOrderType.STOP_ORDER_TYPE_STOP_LOSS, # Тип: Стоп-лосс
+        expiration_type=1  # 1 - Хорош до отмены (Good 'til Cancelled), 2 - До конца дня
+    )
     
-    return client.stop_orders.post_stop_order(**request)
+    # Отправляем запрос через клиент
+    response = client.stop_orders.post_stop_order(request=request)
+    
+    return response
 
 
 def on_toast_click(activated_event_args=None):
