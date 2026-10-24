@@ -1,8 +1,6 @@
 import os
 import time
 import winsound
-import ctypes
-import sqlite3
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -14,22 +12,10 @@ from t_tech.invest.constants import INVEST_GRPC_API
 from dotenv import load_dotenv
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
-
-import options
-
-
-# CONSTANTS AND OPTIONS
-
-# FUNCTIONS
+import options, db, toast, utils
 
 
-def on_toast_click(activated_event_args=None):
-    # Get the handle of the current console window
-    hwnd = ctypes.windll.kernel32.GetConsoleWindow()
-    if hwnd:
-        # Force the window to restore and bring it to the foreground
-        ctypes.windll.user32.ShowWindow(hwnd, 9)  # 9 = SW_RESTORE
-        ctypes.windll.user32.SetForegroundWindow(hwnd)      
+db.auto_create_tables()    
 
 # Init colorama - console font with specified color
 init(autoreset=True)
@@ -39,28 +25,6 @@ load_dotenv()
 
 # Retrieve the token
 TOKEN = os.environ.get("TOKEN")
-
-# Подключение к базе (файл создастся, если его нет)
-with sqlite3.connect('tinvest.db') as conn:
-    cursor = conn.cursor()
-
-    # Создаём таблицу
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS signals (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            ticker TEXT NOT NULL,
-            description TEXT,
-            date DATETIME NOT NULL,
-            open real,
-            close real,
-            high real,
-            low real,
-            rsi_interval int,
-            rsi_value real,
-            candle_volume_buy,
-            candle_volume_sell
-        )
-    ''')
 
 # Instrumants class codes:
 #   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
@@ -139,12 +103,8 @@ def main():
                                 #   Volume
                                 if candle.volume > instrument["target_volume"]:
                                     # Check if this candle already written in db
-                                    cursor.execute(
-                                        'SELECT * FROM signals WHERE ticker = ? AND date = ?',
-                                        (r.instrument.figi, candle.time.astimezone().isoformat())
-                                    )
-                                    rows = cursor.fetchall()
-                                    if len(rows) == 0:
+                                    candles_data = db.get_candles_data(r.instrument.figi, candle.time.astimezone().isoformat())
+                                    if len(candles_data) == 0:
                                         if (rsi_value < options.RSI_MINUTE_BUY_LEVEL): # "BUY signal"
                                             max_lots = client.orders.get_max_lots(
                                                 GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
@@ -168,6 +128,7 @@ def main():
                                         else: # RSI with no signal
                                             signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
                                             signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
+                                            signal_value = utils.quotation_to_decimal(candle.close, 3)
                                             max_lots = 0
                                             print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
                                             print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
@@ -184,26 +145,9 @@ def main():
                                                 f"{signal} price = {signal_value}, max_lots = {max_lots}",
                                                 f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}"
                                             ]
-                                            newToast.on_activated = on_toast_click()
+                                            # newToast.on_activated = toast.on_toast_click()
                                             toaster.show_toast(newToast)
-                                        # Вставляем данные (используем параметризованные запросы — это важно для безопасности)
-                                        cursor.execute(
-                                            'INSERT INTO signals (ticker, description, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                                            (
-                                                r.instrument.figi,
-                                                r.instrument.name,
-                                                candle.time.astimezone().isoformat(),
-                                                round(candle.open.units + candle.open.nano * 1e-9, 3),
-                                                round(candle.close.units + candle.close.nano * 1e-9, 3),
-                                                round(candle.high.units + candle.high.nano * 1e-9, 3), 
-                                                round(candle.low.units + candle.low.nano * 1e-9, 3), 
-                                                options.RSI_MINUTE_INTERVAL, 
-                                                rsi_value, 
-                                                candle.volume_buy, 
-                                                candle.volume_sell
-                                            )
-                                        )
-                                        conn.commit()  # Сохраняем изменения
+                                        db.insert_candle_data(r.instrument, candle, rsi_value)
                     except RequestError:
                         print(Fore.RED + Style.BRIGHT + datetime.now().strftime("%d.%m.%Y %H:%M"))
                         print(Fore.RED + Style.BRIGHT + "Connection error")

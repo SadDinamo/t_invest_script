@@ -7,3 +7,5 @@ def decimal_to_quotation(decimal_value: Decimal) -> Quotation:
         units=int(decimal_value // 1),
         nano=int(fractional * Decimal("10e8")))
 
+def quotation_to_decimal(quotation_value: Quotation, round_value=3) -> Decimal:
+    return Decimal(value=round(quotation_value.units + quotation_value.nano * 1e-9, round_value))
