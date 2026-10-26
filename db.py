@@ -34,7 +34,7 @@ def get_candles_data(figi, candle_time) -> list[Any]:
         cursor = conn.cursor()
         cursor.execute(
                 'SELECT * FROM signals WHERE ticker = ? AND date = ?',
-                (figi, candle_time.astimezone().isoformat())
+                (figi, candle_time)
         )
         return cursor.fetchall()
 
