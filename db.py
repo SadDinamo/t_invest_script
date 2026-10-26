@@ -45,18 +45,18 @@ def insert_candle_data(instrument, candle, rsi_value):
     with sqlite3.connect('tinvest.db') as conn:
         cursor = conn.cursor()
         cursor.execute(
-        'INSERT INTO signals (ticker, description, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO signals (ticker, description, date, open, close, high, low, rsi_interval, rsi_value, candle_volume_buy, candle_volume_sell) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         (
             instrument.figi,
             instrument.name,
             candle.time.astimezone().isoformat(),
             round(candle.open.units + candle.open.nano * 1e-9, 3),
             round(candle.close.units + candle.close.nano * 1e-9, 3),
-            round(candle.high.units + candle.high.nano * 1e-9, 3), 
-            round(candle.low.units + candle.low.nano * 1e-9, 3), 
-            RSI_MINUTE_INTERVAL, 
-            rsi_value, 
-            candle.volume_buy, 
+            round(candle.high.units + candle.high.nano * 1e-9, 3),
+            round(candle.low.units + candle.low.nano * 1e-9, 3),
+            RSI_MINUTE_INTERVAL,
+            rsi_value,
+            candle.volume_buy,
             candle.volume_sell
         )
     )
