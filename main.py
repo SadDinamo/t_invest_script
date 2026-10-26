@@ -1,9 +1,14 @@
+"""
+Main module
+
+Function main() to run by default
+"""
 import os
 import time
 import winsound
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
-from t_tech.invest.grpc import Client, SandboxClient, GetMaxLotsRequest, GetTechAnalysisRequest
+from t_tech.invest.grpc import Client, GetMaxLotsRequest, GetTechAnalysisRequest
 from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
@@ -12,10 +17,13 @@ from t_tech.invest.constants import INVEST_GRPC_API
 from dotenv import load_dotenv
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
-import options, db, toast, utils
+import options
+import db
+import toast
+import utils
 
 
-db.auto_create_tables()    
+db.auto_create_tables()
 
 # Init colorama - console font with specified color
 init(autoreset=True)
@@ -46,16 +54,13 @@ def main():
             # accounts = client.users.get_accounts()
             # print(accounts)
     except RequestError:
-        print(Fore.RED + Style.BRIGHT + local_date_time)
-        print(Fore.RED + Style.BRIGHT + "Connection error on start")
-        print("")
+        utils.print_to_console_with_timestamp('Connection error on start', Fore.RED, Style.BRIGHT)
     finally:
         with Client(TOKEN, target=INVEST_GRPC_API) as client:
             response = client.users.get_accounts()
             for account in response.accounts:
                 if account.name == options.ACCOUNT_NAME:
                     account_id = account.id
-
             while True:
                 for instrument in options.INSTRUMENTS:
                     r = client.instruments.get_instrument_by(
@@ -63,12 +68,10 @@ def main():
                             id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
                             id=instrument["ticker"],
                             class_code="SPBFUT",
+                            )
                         )
-                    )
-
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
                         print(Fore.RED + Style.BRIGHT + "Ticker " + r.instrument.ticker + " is not being traded")
-
                     try:
                         for candle in client.get_all_candles(
                             instrument_id=r.instrument.figi,
@@ -91,15 +94,11 @@ def main():
                                         length = options.RSI_MINUTE_INTERVAL
                                     )
                                 )
-
                                 for technical_indicator in response.technical_indicators:
                                     rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
                             except RequestError:
-                                print(Fore.RED + Style.BRIGHT + datetime.now().strftime("%d.%m.%Y %H:%M"))
-                                print(Fore.RED + Style.BRIGHT + "Connection error on RSI")
-                                print("")
+                                utils.print_to_console_with_timestamp("Connection error on RSI", Fore.RED, Style.BRIGHT)
                             finally:
-
                                 #   Volume
                                 if candle.volume > instrument["target_volume"]:
                                     # Check if this candle already written in db
@@ -149,9 +148,7 @@ def main():
                                             toaster.show_toast(newToast)
                                         db.insert_candle_data(r.instrument, candle, rsi_value)
                     except RequestError:
-                        print(Fore.RED + Style.BRIGHT + datetime.now().strftime("%d.%m.%Y %H:%M"))
-                        print(Fore.RED + Style.BRIGHT + "Connection error")
-                        print("")
+                        utils.print_to_console_with_timestamp("Connection error", Fore.RED, Style.BRIGHT)
                 time.sleep(options.SLEEP_TIME)
 
 if __name__ == "__main__":
