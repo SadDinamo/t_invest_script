@@ -97,7 +97,7 @@ def main():
                                 for technical_indicator in response.technical_indicators:
                                     rsi_value = technical_indicator.signal.units + technical_indicator.signal.nano / 1e9
                             except RequestError:
-                                utils.print_to_console_with_timestamp("Connection error on RSI", Fore.RED, Style.BRIGHT)
+                                utils.print_to_console_with_timestamp("Connection error on RSI", Fore.LIGHTYELLOW_EX, Style.DIM)
                             finally:
                                 #   Volume
                                 if candle.volume > instrument["target_volume"]:
