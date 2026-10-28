@@ -113,6 +113,7 @@ def main():
                                             ).buy_margin_limits.buy_max_lots
                                             signal = "BUY"
                                             signal_value = round(candle.low.units + candle.low.nano * 1e-9, 3)
+                                            notify.notify_to_smartphone(f"BUY: {r.instrument.name}. Price = {str(signal_value)}, Max lots = {str(max_lots)}. Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}.")
                                             print(Fore.GREEN + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
                                             print(Fore.GREEN + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
                                             print(Fore.GREEN + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
@@ -123,6 +124,7 @@ def main():
                                             ).sell_margin_limits.sell_max_lots
                                             signal = "SELL"
                                             signal_value = round(candle.high.units + candle.high.nano * 1e-9, 3)
+                                            notify.notify_to_smartphone(f"SELL: {r.instrument.name}. Price = {str(signal_value)}, Max lots = {str(max_lots)}. Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}.")
                                             print(Fore.LIGHTRED_EX + Style.BRIGHT + f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
                                             print(Fore.LIGHTRED_EX + Style.BRIGHT + f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           
                                             print(Fore.LIGHTRED_EX + Style.BRIGHT + f"RSI = {rsi_value}, Volume = {str(candle.volume)}. Buy = {str(candle.volume_buy)}, Sell = {str(candle.volume_sell)}")
