@@ -21,9 +21,12 @@ import options
 import db
 import toast
 import utils
+import notify
 
 
 db.auto_create_tables()
+
+notify.notify_to_smartphone('Client started')
 
 # Init colorama - console font with specified color
 init(autoreset=True)
