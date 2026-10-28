@@ -127,7 +127,7 @@ def main():
                                         else: # RSI with no signal
                                             signal = "NOTHING TO DO, HIGH VOLATILITY DETECTED"
                                             signal_value = round(candle.close.units + candle.close.nano * 1e-9, 3)
-                                            signal_value = utils.quotation_to_decimal(candle.close, 3)
+                                            signal_value = utils.quotation_to_float(candle.close, 3)
                                             max_lots = 0
                                             print(f"{candle.time.astimezone().strftime("%H:%M")} - {r.instrument.name}")
                                             print(f"Signal: {signal}, Price = {str(signal_value)}, Max lots = {str(max_lots)}")                           

@@ -21,6 +21,12 @@ def quotation_to_decimal(quotation_value: Quotation, round_value=3) -> Decimal:
     """
     return Decimal(value=round(quotation_value.units + quotation_value.nano * 1e-9, round_value))
 
+def quotation_to_float(quotation_value: Quotation, round_value=3) -> float:
+    """
+    Converts Quotation to Float
+    """
+    return round(quotation_value.units + quotation_value.nano * 1e-9, round_value)
+
 def print_to_console_with_timestamp(message, fore, style):
     """
     Print message to console with colored font
