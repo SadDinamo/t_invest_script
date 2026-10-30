@@ -40,6 +40,8 @@ INSTRUMENTS = [
     {"ticker": 'BRG7', "target_volume": 8000},                          # нефть Brent 02 2027
     {"ticker": 'NCZ6', "target_volume": 750},                          # никель 12 2026
     {"ticker": 'NCH7', "target_volume": 750},                          # никель 03 2027
+    {"ticker": 'ANZ6', "target_volume": 175},                          # алюминий 12 2026
+    {"ticker": 'ANH7', "target_volume": 175},                          # алюминий 03 2027
 ]
 SLEEP_TIME = 10                                 # seconds - loop for alerting
 TIME_DELTA = 1                                  # minutes - to look in the past for candles
