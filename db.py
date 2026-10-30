@@ -33,7 +33,7 @@ def auto_create_tables():
         # создаем таблицу для данных по фьючерсам
         # https://developer.tbank.ru/invest/api/instruments-service-futures
         cursor.execute('''
-            CREATE TABLE IF NOT EXIST futures (
+            CREATE TABLE IF NOT EXISTS futures (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 figi TEXT NOT NULL,
                 ticker TEXT NOT NULL,
