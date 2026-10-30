@@ -25,16 +25,16 @@
 INSTRUMENTS = [
     {"ticker": 'KCX6', "target_volume": 20000},                         # кофе 11 2026
     {"ticker": 'KCG7', "target_volume": 20000},                         # кофе 02 2027
-    {"ticker": 'CCX6', "target_volume": 35000},                         # какао 11 2026
-    {"ticker": 'CCG7', "target_volume": 35000},                         # какао 02 2027
+    {"ticker": 'CCX6', "target_volume": 25000},                         # какао 11 2026
+    {"ticker": 'CCG7', "target_volume": 25000},                         # какао 02 2027
     {"ticker": 'PTZ6', "target_volume": 300, "cost_price": 950},       # платина 12 2026
     {"ticker": 'PTH7', "target_volume": 300, "cost_price": 950},       # платина 03 2027
     {"ticker": 'PDZ6', "target_volume": 750, "cost_price": 950},        # палладий 12 2026
     {"ticker": 'PDH7', "target_volume": 750, "cost_price": 950},        # палладий 03 2027
     {"ticker": 'OJF7', "target_volume": 200, "cost_price": 1.1},       # апельсиновый сок 01 2027
-    {"ticker": 'NGX6', "target_volume": 21000, "cost_price": 2.15},      # природный газ 11 2026
-    {"ticker": 'NGZ6', "target_volume": 21000, "cost_price": 2.15},      # природный газ 12 2026
-    {"ticker": 'NGJ7', "target_volume": 21000, "cost_price": 2.15},      # природный газ 01 2027
+    {"ticker": 'NGX6', "target_volume": 8000, "cost_price": 2.15},      # природный газ 11 2026
+    {"ticker": 'NGZ6', "target_volume": 8000, "cost_price": 2.15},      # природный газ 12 2026
+    {"ticker": 'NGJ7', "target_volume": 8000, "cost_price": 2.15},      # природный газ 01 2027
     {"ticker": 'BRX6', "target_volume": 8000},                          # нефть Brent 11 2026
     {"ticker": 'BRF7', "target_volume": 8000},                          # нефть Brent 01 2027
     {"ticker": 'BRG7', "target_volume": 8000},                          # нефть Brent 02 2027
