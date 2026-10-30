@@ -94,7 +94,7 @@ def auto_create_tables():
                 d_long_client_units INT,
                 d_long_client_nano INT,
                 d_short_client_units INT,
-                d_short_client_nano INT,
+                d_short_client_nano INT
         ''')
 
 def get_candles_data(figi, candle_time) -> list[Any]:
