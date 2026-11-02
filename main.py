@@ -70,7 +70,7 @@ def main():
                         InstrumentRequest(
                             id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
                             id=instrument["ticker"],
-                            class_code="SPBFUT",
+                            class_code=instrument["class_code"],
                             )
                         )
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
