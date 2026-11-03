@@ -42,9 +42,9 @@ INSTRUMENTS = [
     {"ticker": 'NGX6', "target_volume": 10000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 11 2026
     {"ticker": 'NGZ6', "target_volume": 10000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 12 2026
     {"ticker": 'NGJ7', "target_volume": 10000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 01 2027
-    {"ticker": 'BRZ6', "target_volume": 5000, "class_code": "SPBFUT"},                          # нефть Brent 12 2026
-    {"ticker": 'BRF7', "target_volume": 5000, "class_code": "SPBFUT"},                          # нефть Brent 01 2027
-    {"ticker": 'BRG7', "target_volume": 5000, "class_code": "SPBFUT"},                          # нефть Brent 02 2027
+    {"ticker": 'BRZ6', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 12 2026
+    {"ticker": 'BRF7', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 01 2027
+    {"ticker": 'BRG7', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 02 2027
     {"ticker": 'NCZ6', "target_volume": 750, "class_code": "SPBFUT"},                           # никель 12 2026
     {"ticker": 'NCH7', "target_volume": 750, "class_code": "SPBFUT"},                           # никель 03 2027
     {"ticker": 'ANZ6', "target_volume": 175, "class_code": "SPBFUT"},                           # алюминий 12 2026

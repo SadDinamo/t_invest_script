@@ -15,7 +15,7 @@ from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
 from windows_toasts import Toast, WindowsToaster, ToastDuration
-from colorama import init, Fore, Style
+from colorama import Fore, Style
 import options
 import db
 import utils
