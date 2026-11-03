@@ -2,9 +2,14 @@
 Module for common functions and procedures.
 """
 
+import db
+import os
 from decimal import Decimal
 from datetime import datetime
+from dotenv import load_dotenv
 from t_tech.invest import Quotation
+from colorama import init
+
 
 def decimal_to_quotation(decimal_value: Decimal) -> Quotation:
     """
@@ -34,3 +39,16 @@ def print_to_console_with_timestamp(message, fore, style):
     print(fore + style + datetime.now().strftime("%d.%m.%Y %H:%M")) 
     print(fore + style + message)
     print("")
+
+def initial_init():
+    db.auto_create_tables()
+
+    # Init colorama - console font with specified color
+    init(autoreset=True)
+
+    # Load variables from the .env file into the system environment
+    load_dotenv()
+
+    # Retrieve the token
+    global TOKEN
+    TOKEN = os.environ.get("TOKEN")

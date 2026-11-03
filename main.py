@@ -3,9 +3,9 @@ Main module
 
 Function main() to run by default
 """
-import os
 import time
 import winsound
+import sys
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -14,42 +14,24 @@ from t_tech.invest import CandleInterval
 from t_tech.invest.schemas import CandleSource
 from t_tech.invest.utils import now
 from t_tech.invest.constants import INVEST_GRPC_API
-from dotenv import load_dotenv
 from windows_toasts import Toast, WindowsToaster, ToastDuration
 from colorama import init, Fore, Style
 import options
 import db
-import toast
 import utils
 import notify
 
 
-db.auto_create_tables()
-
-notify.notify_to_smartphone('Client started')
-
-# Init colorama - console font with specified color
-init(autoreset=True)
-
-# Load variables from the .env file into the system environment
-load_dotenv()
-
-# Retrieve the token
-TOKEN = os.environ.get("TOKEN")
-
-# Instrumants class codes:
-#   TQBR:       MOEX Russian shares (T+1 Main Trading Session)
-#   FQBR:       MOEX Foreign shares
-#   TQCB:       MOEX Corporate bonds
-#   TQOB:       MOEX Government bonds (OFZ)
-#   SPBFUT:     SPB Exchange Futures market
+utils.initial_init()
 
 def main():
 
-    local_date_time = datetime.now().strftime("%d.%m.%Y %H:%M")
+    if not utils.TOKEN:
+        print(Fore.RED + Style.BRIGHT + 'Error: TOKEN not found.')
+        sys.exit(1)
 
     try:
-        with Client(TOKEN) as client:
+        with Client(utils.TOKEN) as client:
             # Get user info
             response = client.users.get_info()
             # print(response)
@@ -59,7 +41,8 @@ def main():
     except RequestError:
         utils.print_to_console_with_timestamp('Connection error on start', Fore.RED, Style.BRIGHT)
     finally:
-        with Client(TOKEN, target=INVEST_GRPC_API) as client:
+        notify.notify_to_smartphone('Client started')
+        with Client(utils.TOKEN, target=INVEST_GRPC_API) as client:
             response = client.users.get_accounts()
             for account in response.accounts:
                 if account.name == options.ACCOUNT_NAME:
