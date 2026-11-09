@@ -39,9 +39,9 @@ INSTRUMENTS = [
     {"ticker": 'PDZ6', "target_volume": 300, "class_code": "SPBFUT", "cost_price": 950},        # палладий 12 2026
     {"ticker": 'PDH7', "target_volume": 300, "class_code": "SPBFUT", "cost_price": 950},        # палладий 03 2027
     {"ticker": 'OJF7', "target_volume": 200, "class_code": "SPBFUT", "cost_price": 1.1},        # апельсиновый сок 01 2027
-    {"ticker": 'NGX6', "target_volume": 19000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 11 2026
-    {"ticker": 'NGZ6', "target_volume": 19000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 12 2026
-    {"ticker": 'NGJ7', "target_volume": 19000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 01 2027
+    {"ticker": 'NGX6', "target_volume": 11000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 11 2026
+    {"ticker": 'NGZ6', "target_volume": 11000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 12 2026
+    {"ticker": 'NGJ7', "target_volume": 11000, "class_code": "SPBFUT", "cost_price": 2.15},     # природный газ 01 2027
     {"ticker": 'BRZ6', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 12 2026
     {"ticker": 'BRF7', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 01 2027
     {"ticker": 'BRG7', "target_volume": 7000, "class_code": "SPBFUT"},                          # нефть Brent 02 2027
