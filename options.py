@@ -30,7 +30,7 @@
 
 # Торгуемые инструменты
 INSTRUMENTS = [
-    {"ticker": 'KCX6', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 11 2026
+    {"ticker": 'KCJ7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 04 2027
     {"ticker": 'KCG7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 02 2027
     {"ticker": 'CCX6', "target_volume": 25000, "class_code": "SPBFUT"},                         # какао 11 2026
     {"ticker": 'CCG7', "target_volume": 25000, "class_code": "SPBFUT"},                         # какао 02 2027
