@@ -55,13 +55,14 @@ def initial_init():
     global TOKEN
     TOKEN = os.environ.get("TOKEN")
     
-def get_figi_from_ticker(ticker: str) -> str:
+def get_figi_from_ticker_futures(ticker: str) -> str:
     initial_init()
     with Client(TOKEN) as client:
         r = client.instruments.get_instrument_by(
             InstrumentRequest(
                 id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-                id=ticker
+                id=ticker,
+                class_code='SPBFUT'
             )
         )
         return r.instrument.figi

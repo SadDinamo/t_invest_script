@@ -3,20 +3,33 @@ import utils
 import pandas as pd
 from t_tech.invest import CandleInterval
 from datetime import datetime, timedelta, timezone
+from t_tech.invest.constants import INVEST_GRPC_API
 
 
-def get_minutes_history(ticker):
-    figi = utils.get_figi_from_ticker(ticker)
-    with Client(utils.Client) as client:
-        candles = client.get_all_candles(
+def get_minutes_history_futures(ticker):
+    figi = utils.get_figi_from_ticker_futures(ticker)
+    with Client(utils.TOKEN, target=INVEST_GRPC_API) as client:
+        # candles = client.get_all_candles(
+        # figi=figi,
+        # from_=datetime.now(timezone.utc) - timedelta(days=365),
+        # to=datetime.now(timezone.utc),
+        # interval = CandleInterval.CANDLE_INTERVAL_1_MIN,
+        # )
+
+        candles_list = []
+        for candle in client.get_all_candles(
         figi=figi,
         from_=datetime.now(timezone.utc) - timedelta(days=365),
         to=datetime.now(timezone.utc),
-        interval = CandleInterval.CANDLE_INTERVAL_1_MIN,
-        )
+        interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
+        ):
+            candles_list.append(candle)
+
+        # candles_list = []
+        # for candle in candles:
+        #     candles_list.append(candle)
 
         # Перебираем генератор, чтобы получить данные
-        candles_list = list(candles)
         print(f"Загружено свечей: {len(candles_list)}")
 
         if candles_list:
@@ -36,7 +49,7 @@ def get_minutes_history(ticker):
 
             # Создаем DataFrame и сохраняем в Excel
             df = pd.DataFrame(data)
-            file_name = f"candles_{figi}.xlsx"
+            file_name = f"candles_{figi}_{ticker}.xlsx"
             df.to_excel(file_name, index=False)
             print(f"Данные успешно сохранены в файл: {file_name}")
         else:
@@ -45,5 +58,5 @@ def get_minutes_history(ticker):
 
 ticker = input("Input t tech invest ticker: ")
 utils.initial_init()
-get_minutes_history(ticker)
+get_minutes_history_futures(ticker)
 
