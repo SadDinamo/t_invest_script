@@ -1,0 +1,49 @@
+from t_tech.invest.grpc import Client
+import utils
+import pandas as pd
+from t_tech.invest import CandleInterval
+from datetime import datetime, timedelta, timezone
+
+
+def get_minutes_history(ticker):
+    figi = utils.get_figi_from_ticker(ticker)
+    with Client(utils.Client) as client:
+        candles = client.get_all_candles(
+        figi=figi,
+        from_=datetime.now(timezone.utc) - timedelta(days=365),
+        to=datetime.now(timezone.utc),
+        interval = CandleInterval.CANDLE_INTERVAL_1_MIN,
+        )
+
+        # Перебираем генератор, чтобы получить данные
+        candles_list = list(candles)
+        print(f"Загружено свечей: {len(candles_list)}")
+
+        if candles_list:
+            # Собираем данные в список словарей
+            data = []
+            for c in candles_list:
+                data.append({
+                    # Excel не поддерживает datetime с часовым поясом, поэтому убираем tzinfo
+                    "time": c.time.replace(tzinfo=None),
+                    "open": utils.quotation_to_float(c.open),
+                    "high": utils.quotation_to_float(c.high),
+                    "low": utils.quotation_to_float(c.low),
+                    "close": utils.quotation_to_float(c.close),
+                    "volume": c.volume,
+                    "is_complete": c.is_complete,
+                })
+
+            # Создаем DataFrame и сохраняем в Excel
+            df = pd.DataFrame(data)
+            file_name = f"candles_{figi}.xlsx"
+            df.to_excel(file_name, index=False)
+            print(f"Данные успешно сохранены в файл: {file_name}")
+        else:
+            print("Нет данных для сохранения.")
+
+
+ticker = input("Input t tech invest ticker: ")
+utils.initial_init()
+get_minutes_history(ticker)
+

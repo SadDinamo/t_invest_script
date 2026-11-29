@@ -9,6 +9,8 @@ from datetime import datetime
 from dotenv import load_dotenv
 from t_tech.invest import Quotation
 from colorama import init
+from t_tech.invest.grpc import Client
+from t_tech.invest.grpc.schemas import InstrumentIdType, InstrumentRequest
 
 
 def decimal_to_quotation(decimal_value: Decimal) -> Quotation:
@@ -52,3 +54,15 @@ def initial_init():
     # Retrieve the token
     global TOKEN
     TOKEN = os.environ.get("TOKEN")
+    
+def get_figi_from_ticker(ticker: str) -> str:
+    initial_init()
+    with Client(TOKEN) as client:
+        r = client.instruments.get_instrument_by(
+            InstrumentRequest(
+                id_type=InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+                id=ticker
+            )
+        )
+        return r.instrument.figi
+
