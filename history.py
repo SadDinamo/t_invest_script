@@ -1,6 +1,7 @@
 from t_tech.invest.grpc import Client
 import utils
 import pandas as pd
+from pathlib import Path
 from t_tech.invest import CandleInterval
 from datetime import datetime, timedelta, timezone
 from t_tech.invest.constants import INVEST_GRPC_API
@@ -49,8 +50,11 @@ def get_minutes_history_futures(ticker):
 
             # Создаем DataFrame и сохраняем в Excel
             df = pd.DataFrame(data)
+            output_dir = Path("history")
+            output_dir.mkdir(parents=True, exist_ok=True)
             file_name = f"candles_{figi}_{ticker}.xlsx"
-            df.to_excel(file_name, index=False)
+            file_path = output_dir / file_name
+            df.to_excel(file_path, index=False)
             print(f"Данные успешно сохранены в файл: {file_name}")
         else:
             print("Нет данных для сохранения.")
