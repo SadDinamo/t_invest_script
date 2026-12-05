@@ -6,6 +6,7 @@ Function main() to run by default
 import time
 import winsound
 import sys
+import numpy as np
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -20,6 +21,7 @@ import options
 import db
 import utils
 import notify
+import candles
 
 
 utils.initial_init()
@@ -56,6 +58,28 @@ def main():
                             class_code=instrument["class_code"],
                             )
                         )
+                    
+                    # ::TODO candles history to define impulse or not
+                    history = candles.get_minute_candles(r.instrument.figi, 2000)
+                    if history.count() > 0:
+                        values = []
+                        for candle in history:
+                            values.append(candle.high)
+                            values.append(candle.low)
+                        q25, q75 = np.percentile(values, [25, 75])
+                        iqr = q75 - q25
+
+                        # Вычисляем, на сколько IQR точка выходит за пределы [Q25, Q75]
+                        lower_dist = np.maximum(0, (q25 - values) / iqr)
+                        upper_dist = np.maximum(0, (values - q75) / iqr)
+                        outlier_degree = lower_dist + upper_dist
+
+                        # Значения > 1.5 — умеренные выбросы, > 3.0 — экстремальные
+                        print("Коэффициент IQR:", np.round(outlier_degree, 2))
+                    else:
+                        print('No history candles available = unable to distinguish impulse.')                        
+                    
+                    
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
                         print(Fore.RED + Style.BRIGHT + "Ticker " + r.instrument.ticker + " is not being traded")
                     try:
