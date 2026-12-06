@@ -30,8 +30,8 @@ def get_minute_candles(figi, minutes_count):
                 candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,
             ):
                 candles.append(candle)
-            for candle in candles:
-                print(candle)
+            # for candle in candles:
+            #     print(candle)
         except RequestError:
             utils.print_to_console_with_timestamp("Connection error on get_minute_candles", Fore.LIGHTYELLOW_EX, Style.DIM)
         return candles

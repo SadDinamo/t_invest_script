@@ -7,6 +7,7 @@ import time
 import winsound
 import sys
 import numpy as np
+from scipy.stats import median_abs_deviation
 from datetime import timedelta, datetime, timezone
 from t_tech.invest.exceptions import RequestError
 from t_tech.invest.grpc import Client, GetMaxLotsRequest, GetTechAnalysisRequest
@@ -59,27 +60,6 @@ def main():
                             )
                         )
                     
-                    # ::TODO candles history to define impulse or not
-                    history = candles.get_minute_candles(r.instrument.figi, 2000)
-                    if history.count() > 0:
-                        values = []
-                        for candle in history:
-                            values.append(candle.high)
-                            values.append(candle.low)
-                        q25, q75 = np.percentile(values, [25, 75])
-                        iqr = q75 - q25
-
-                        # Вычисляем, на сколько IQR точка выходит за пределы [Q25, Q75]
-                        lower_dist = np.maximum(0, (q25 - values) / iqr)
-                        upper_dist = np.maximum(0, (values - q75) / iqr)
-                        outlier_degree = lower_dist + upper_dist
-
-                        # Значения > 1.5 — умеренные выбросы, > 3.0 — экстремальные
-                        print("Коэффициент IQR:", np.round(outlier_degree, 2))
-                    else:
-                        print('No history candles available = unable to distinguish impulse.')                        
-                    
-                    
                     if (r.instrument.buy_available_flag == False) and (r.instrument.sell_available_flag == False):
                         print(Fore.RED + Style.BRIGHT + "Ticker " + r.instrument.ticker + " is not being traded")
                     try:
@@ -114,6 +94,34 @@ def main():
                                     # Check if this candle already written in db
                                     candles_data = db.get_candles_data(r.instrument.figi, candle.time.astimezone().isoformat())
                                     if len(candles_data) == 0:
+                                        
+                                        # ::TODO candles history to define impulse or not
+                                        history = candles.get_minute_candles(r.instrument.figi, 2000)
+                                        if len(history) > 0:
+                                            values = []
+                                            for candle in history:
+                                                values.append(utils.quotation_to_float(candle.high))
+                                                values.append(utils.quotation_to_float(candle.low))
+                                                values.append(utils.quotation_to_float(candle.open))
+                                                values.append(utils.quotation_to_float(candle.close))
+                                            # data = np.array([10, 12, 12, 13, 12, 11, 14, 13, 15, 100])
+                                            values = np.array(values)
+                                            median = np.median(values)
+                                            mad = median_abs_deviation(values, scale='normal') # scale='normal' приводит к масштабу std
+                                            # Оценка степени выброса для каждой точки
+                                            mod_z_scores = np.abs(values - median) / mad
+                                            # print("Степень выброса:", np.round(mod_z_scores, 2))
+                                            # Порог > 3.5 обычно указывает на сильный выброс
+                                            outliers = values[mod_z_scores > 3.5]
+                                            if len(outliers) > 0:
+                                                impulse = False
+                                                print('Без импульса')
+                                            else:
+                                                impulse = True
+                                                print('С импульсом')
+                                        else:
+                                            print('No history candles available = unable to distinguish impulse.')  
+                                        
                                         if (rsi_value < options.RSI_MINUTE_BUY_LEVEL): # "BUY signal"
                                             max_lots = client.orders.get_max_lots(
                                                 GetMaxLotsRequest(account_id=account_id, instrument_id=r.instrument.figi)
