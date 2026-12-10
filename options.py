@@ -30,6 +30,7 @@
 
 # Торгуемые инструменты
 INSTRUMENTS = [
+    {"ticker": 'BTCUSDF', "target_volume": 3000, "class_code": "SPBFUT"},                       # вечный bitcoin
     {"ticker": 'KCJ7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 04 2027
     {"ticker": 'KCG7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 02 2027
     {"ticker": 'CCG7', "target_volume": 25000, "class_code": "SPBFUT"},                         # какао 02 2027
