@@ -118,7 +118,7 @@ def main():
                                                 print('Без импульса')
                                             else:
                                                 impulse = True
-                                                print('С импульсом')
+                                                print('С импульсом - делай реверс')
                                         else:
                                             print('No history candles available = unable to distinguish impulse.')  
                                         
