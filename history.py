@@ -8,7 +8,7 @@ from t_tech.invest.constants import INVEST_GRPC_API
 
 
 def get_minutes_history_futures(ticker):
-    figi = utils.get_figi_from_ticker_futures(ticker)
+    figi = utils.get_figi_from_ticker(ticker)
     with Client(utils.TOKEN, target=INVEST_GRPC_API) as client:
         # candles = client.get_all_candles(
         # figi=figi,
@@ -63,4 +63,18 @@ def get_minutes_history_futures(ticker):
 ticker = input("Input t tech invest ticker: ")
 utils.initial_init()
 get_minutes_history_futures(ticker)
+
+
+def save_candles_history_to_db_for_ticker(ticker, days):
+    figi = utils.get_figi_from_ticker(ticker)
+    with Client(utils.TOKEN, target=INVEST_GRPC_API) as client:
+        candles_list = []
+        for candle in client.get_all_candles(
+        figi=figi,
+        from_=datetime.now(timezone.utc) - timedelta(days=days),
+        to=datetime.now(timezone.utc),
+        interval=CandleInterval.CANDLE_INTERVAL_1_MIN,
+        ):
+            candles_list.append(candle)
+
 

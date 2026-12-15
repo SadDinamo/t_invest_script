@@ -74,14 +74,14 @@ def main():
                                 to_time = datetime.now(timezone.utc)
                                 from_time = to_time - timedelta(minutes=1)
                                 response = client.market_data.get_tech_analysis(
-                                        request = GetTechAnalysisRequest(
-                                        indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
-                                        instrument_uid = r.instrument.uid,
-                                        from_ = from_time,
-                                        to = to_time,
-                                        interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
-                                        type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
-                                        length = options.RSI_MINUTE_INTERVAL
+                                    request = GetTechAnalysisRequest(
+                                    indicator_type = GetTechAnalysisRequest.IndicatorType.INDICATOR_TYPE_RSI,
+                                    instrument_uid = r.instrument.uid,
+                                    from_ = from_time,
+                                    to = to_time,
+                                    interval = GetTechAnalysisRequest.IndicatorInterval.INDICATOR_INTERVAL_ONE_MINUTE,
+                                    type_of_price=GetTechAnalysisRequest.TypeOfPrice.TYPE_OF_PRICE_CLOSE,
+                                    length = options.RSI_MINUTE_INTERVAL
                                     )
                                 )
                                 for technical_indicator in response.technical_indicators:
