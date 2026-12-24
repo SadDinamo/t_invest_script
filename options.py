@@ -30,7 +30,7 @@
 
 # Торгуемые инструменты
 INSTRUMENTS = [
-    {"ticker": 'BTCUSDF', "target_volume": 6000, "class_code": "SPBFUT"},                       # вечный фьючерс на bitcoin
+    {"ticker": 'BTCUSDF', "target_volume": 15000, "class_code": "SPBFUT"},                       # вечный фьючерс на bitcoin
     {"ticker": 'GAZPF', "target_volume": 3000, "class_code": "SPBFUT"},                         # вечный фьючерс на акции Газпром
     {"ticker": 'KCJ7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 04 2027
     {"ticker": 'KCG7', "target_volume": 25000, "class_code": "SPBFUT"},                         # кофе 02 2027
