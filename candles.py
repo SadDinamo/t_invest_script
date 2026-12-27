@@ -39,6 +39,22 @@ def get_minute_candles(figi, minutes_count):
         return candles
     
     
+def get_candles(figi: str, timedelta_: int, candle_interval: CandleInterval):
+    with Client(utils.TOKEN) as client:
+        candles=[]
+        try:
+            for candle in client.get_all_candles(
+                instrument_id=figi,
+                from_=now() - timedelta(minutes=timedelta_),
+                interval=candle_interval,
+                candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,                
+            ):
+                candles.append(candle)
+        except RequestError:
+            utils.print_to_console_with_timestamp("Connection error on get_candles", Fore.LIGHTYELLOW_EX, Style.DIM)
+        return candles
+    
+    
 def get_minute_rsi(ticker, minutes_count=options.RSI_MINUTE_INTERVAL):
     """
     Function
