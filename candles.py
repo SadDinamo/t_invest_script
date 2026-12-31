@@ -45,9 +45,9 @@ def get_candles(figi: str, timedelta_: int, candle_interval: CandleInterval):
         try:
             for candle in client.get_all_candles(
                 instrument_id=figi,
-                from_=now() - timedelta(minutes=timedelta_),
+                from_=now()-timedelta(minutes=timedelta_),
                 interval=candle_interval,
-                candle_source_type=CandleSource.CANDLE_SOURCE_UNSPECIFIED,                
+                candle_source_type=CandleSource.CANDLE_SOURCE_EXCHANGE,  # CANDLE_SOURCE_EXCHANGE - биржевые свечи без с+торговли по выходным           
             ):
                 candles.append(candle)
         except RequestError:
@@ -64,7 +64,7 @@ def get_minute_rsi(ticker, minutes_count=options.RSI_MINUTE_INTERVAL):
         rsi_list = []
         try:
             to_time = datetime.now(timezone.utc)
-            from_time = to_time - timedelta(minutes=10)
+            from_time = to_time-timedelta(minutes=10)
             figi = utils.get_figi_from_ticker(ticker=ticker)
             r = client.instruments.get_instrument_by(
                         InstrumentRequest(

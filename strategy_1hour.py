@@ -4,23 +4,34 @@ import utils
 import candles
 
 
+# Options
+PERIOD_LENGTH = 600 # Период в минутах для поиска свечей в прошлом
+COEF_OUTLIER = 1.75 # Коэфициент статистического выброса (от средней за PERIOD_LENGTH период) для вывода о ненормальном объеме свечи
+
 utils.initial_init()
 
 with Client(utils.TOKEN) as client:
     figi = utils.get_figi_from_ticker('BTCUSDF')
     close_prices=[]
     volumes=[]
+    
     candles = candles.get_candles(
         figi=figi,
-        timedelta_=480,
+        timedelta_=PERIOD_LENGTH,
         candle_interval=CandleInterval.CANDLE_INTERVAL_HOUR
+        
     )
     for candle in candles:
         close_prices.append(utils.quotation_to_float(candle.close))
         volumes.append(candle.volume)
-    if volumes[-1]/sum(volumes[:-1])*len(volumes[:-1]) > 1.75:
-        print("BTCUSDF signal !")
-    print(volumes)
-    print(volumes[-1])
-    print(sum(volumes[:-1])/len(volumes[:-1]))
+        # print(candle)
+    if len(candles) == 0:
+        print(f"Не удалось найти ни одной часовой свечи в периоде {PERIOD_LENGTH} минут.")
+    else:
+        if volumes[-1]/sum(volumes[:-1])*len(volumes[:-1])>1.75:
+            print("BTCUSDF signal !")
+        # print(volumes)
+        # print(close_prices)
+        # print(volumes[-1])
+        print(sum(volumes[:-1])/len(volumes[:-1]))
     

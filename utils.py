@@ -92,4 +92,3 @@ def get_figi_from_ticker (ticker: str) -> str:
             response='no figi found'
     return(response)
 
-
