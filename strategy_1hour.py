@@ -29,7 +29,7 @@ with Client(utils.TOKEN) as client:
         if len(candles) == 0:
             print(f"Не удалось найти ни одной часовой свечи в периоде {PERIOD_LENGTH} минут.")
         else:
-            if volumes[-1]/sum(volumes[:-1])*len(volumes[:-1])>COEF_OUTLIER:
+            if volumes[-1]/sum(volumes[:-1])*len(volumes[:-1])>=COEF_OUTLIER:
                 print("BTCUSDF signal based on 1 hour candles")
                 notify.notify_to_smartphone('BTCUSDF signal based on 1 hour candles')
             # print(volumes)
